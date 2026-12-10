@@ -1,10 +1,12 @@
 import argparse
-import csv
 import json
+import os
+import random
+import time
 from pathlib import Path
 
-import torch
 import timm
+import torch
 from sklearn.metrics import f1_score
 from sklearn.model_selection import train_test_split
 from torch import nn
@@ -12,132 +14,261 @@ from torch.utils.data import DataLoader, Dataset, Subset
 from torchvision.datasets import OxfordIIITPet
 from torchvision.transforms import RandomErasing
 
+from lab_utils import device_for_run, load_pretrained, logits_for, run_metadata, write_csv, write_json
+
+
+CLASSES = 37
+VARIANTS = ("baseline", "random_erasing")
+CONDITIONS = ("clean", "masked")
+MASK_FRACTION = 0.25
+ERASING = {"p": 0.25, "scale": (0.02, 0.20), "ratio": (0.3, 3.3), "value": 0}
+
+
+class TrainingView(Dataset):
+    def __init__(self, subset, erase, seed):
+        self.subset = subset
+        self.erase = RandomErasing(**ERASING) if erase else None
+        self.seed = seed
+        self.epoch = 0
+
+    def __len__(self):
+        return len(self.subset)
+
+    def __getitem__(self, index):
+        image, label = self.subset[index]
+        if self.erase is not None:
+            # Erasing must leave the shared crop and flip RNG stream untouched.
+            erase_seed = self.seed + self.epoch * len(self) + index
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(erase_seed)
+                image = self.erase(image)
+        return image, label
+
 
 class MaskedTest(Dataset):
-    def __init__(self, dataset, fraction, seed):
+    def __init__(self, dataset, seed):
         self.dataset = dataset
-        self.fraction = fraction
         self.seed = seed
 
     def __len__(self):
         return len(self.dataset)
 
-    def __getitem__(self, index):
-        image, label = self.dataset[index]
-        image = image.clone()
-        height, width = image.shape[-2:]
-        patch_h = max(1, round(height * self.fraction ** 0.5))
-        patch_w = max(1, round(width * self.fraction ** 0.5))
+    def box(self, index, height, width):
+        patch_h = max(1, round(height * MASK_FRACTION ** 0.5))
+        patch_w = max(1, round(width * MASK_FRACTION ** 0.5))
         generator = torch.Generator().manual_seed(self.seed + index)
         top = int(torch.randint(height - patch_h + 1, (1,), generator=generator))
         left = int(torch.randint(width - patch_w + 1, (1,), generator=generator))
-        image[:, top:top + patch_h, left:left + patch_w] = 0
+        return top, left, patch_h, patch_w
+
+    def __getitem__(self, index):
+        image, label = self.dataset[index]
+        top, left, height, width = self.box(index, *image.shape[-2:])
+        image = image.clone()
+        image[:, top:top + height, left:left + width] = 0
         return image, label
 
 
+def annotations(data, split):
+    path = data / "oxford-iiit-pet" / "annotations" / f"{split}.txt"
+    records = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            image, label, *_ = line.split()
+            records.append((f"{image}.jpg", int(label) - 1))
+    return records
+
+
+def first_per_class(indices, records, per_class):
+    counts = [0] * CLASSES
+    selected = []
+    for index in indices:
+        label = records[index][1]
+        if counts[label] < per_class:
+            selected.append(index)
+            counts[label] += 1
+    if any(count != per_class for count in counts):
+        raise ValueError("Smoke subset needs every class")
+    return selected
+
+
+def prepare_data(args, config):
+    train_transform = timm.data.create_transform(**config, is_training=True, re_prob=0.0)
+    eval_transform = timm.data.create_transform(**config, is_training=False)
+    trainval = OxfordIIITPet(args.data, split="trainval", transform=eval_transform, download=True)
+    train_images = OxfordIIITPet(args.data, split="trainval", transform=train_transform)
+    test_images = OxfordIIITPet(args.data, split="test", transform=eval_transform)
+    train_records = annotations(args.data, "trainval")
+    test_records = annotations(args.data, "test")
+    classes = trainval.classes
+    if (len(train_records) != len(trainval) or len(test_records) != len(test_images)
+            or len(classes) != CLASSES or classes != test_images.classes):
+        raise ValueError("Oxford-IIIT Pet annotations or class ordering differ between datasets")
+    for image, label in train_records + test_records:
+        breed = image.rsplit("_", 1)[0].lower().replace("_", " ")
+        if not 0 <= label < CLASSES or classes[label].lower().replace("_", " ") != breed:
+            raise ValueError(f"Oxford-IIIT Pet annotation and class map disagree for {image}")
+    train_ids, val_ids = train_test_split(list(range(len(train_records))), test_size=0.2,
+                                         stratify=[label for _, label in train_records],
+                                         random_state=args.split_seed)
+    test_ids = list(range(len(test_images)))
+    filenames = [name for name, _ in train_records + test_records]
+    if len(set(filenames)) != len(filenames) or set(train_ids) & set(val_ids):
+        raise ValueError("An Oxford-IIIT Pet filename belongs to multiple splits")
+    if args.smoke:
+        train_ids = first_per_class(train_ids, train_records, 2)
+        val_ids = first_per_class(val_ids, train_records, 1)
+        test_ids = first_per_class(test_ids, test_records, 1)
+    splits = (("train", train_ids, train_records), ("validation", val_ids, train_records),
+              ("test", test_ids, test_records))
+    rows = [(split, index, records[index][0], records[index][1], classes[records[index][1]])
+            for split, indices, records in splits for index in indices]
+    return (Subset(train_images, train_ids), Subset(trainval, val_ids), test_images, test_ids,
+            test_records, classes, rows)
+
+
+def loader(dataset, args, device, shuffle=False):
+    return DataLoader(dataset, batch_size=args.batch_size, shuffle=shuffle,
+                      generator=torch.Generator().manual_seed(args.seed),
+                      pin_memory=device.type == "cuda")
+
+
 @torch.inference_mode()
-def evaluate(model, loader, device):
+def evaluate(model, batches, device):
     model.eval()
     targets, predictions = [], []
-    for images, labels in loader:
-        predictions.extend(model(images.to(device)).argmax(1).cpu().tolist())
+    for images, labels in batches:
+        predictions.extend(logits_for(model, images, device, CLASSES).argmax(1).cpu().tolist())
         targets.extend(labels.tolist())
-    accuracy = sum(a == b for a, b in zip(targets, predictions)) / len(targets)
-    macro_f1 = f1_score(targets, predictions, labels=list(range(37)),
-                        average="macro", zero_division=0)
-    return accuracy, macro_f1, targets, predictions
+    correct = sum(target == pred for target, pred in zip(targets, predictions, strict=True))
+    return targets, predictions, correct
+
+
+def train(model, train_data, val_loader, initial_state, variant, args, device):
+    # timm's random resized crop uses Python's RNG; torchvision uses PyTorch's RNG.
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    model.load_state_dict(initial_state)
+    view = TrainingView(train_data, variant == "random_erasing", args.seed)
+    batches = loader(view, args, device, shuffle=True)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
+    loss_fn = nn.CrossEntropyLoss()
+    history, best_correct = [], -1
+    checkpoint = args.output / f"{variant}.pt"
+    print(f"Training {variant} on {device}, {len(view)} train images, {len(batches)} batches", flush=True)
+    for epoch in range(1, args.epochs + 1):
+        started = time.monotonic()
+        model.train()
+        view.epoch = epoch - 1
+        loss_sum = 0.0
+        for step, (images, labels) in enumerate(batches, 1):
+            optimizer.zero_grad(set_to_none=True)
+            loss = loss_fn(logits_for(model, images, device, CLASSES), labels.to(device))
+            loss.backward()
+            optimizer.step()
+            loss_sum += loss.detach().item() * len(images)
+            if step % 40 == 0:
+                print(f"{variant} epoch {epoch} batch {step}/{len(batches)}", flush=True)
+        targets, _, correct = evaluate(model, val_loader, device)
+        mean_loss, accuracy = loss_sum / len(view), correct / len(targets)
+        saved = correct > best_correct
+        if saved:
+            best_correct = correct
+            torch.save(model.state_dict(), checkpoint)
+        seconds = round(time.monotonic() - started, 2)
+        history.append((variant, epoch, mean_loss, correct, len(targets), accuracy, int(saved), seconds))
+        print(f"{variant} epoch={epoch} loss={mean_loss:.4f} val_accuracy={accuracy:.4f} ({seconds:.1f}s)", flush=True)
+    return history
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Paired Random Erasing evaluation on Oxford-IIIT Pet")
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--weights", type=Path, help="Local copy of the pinned safetensors file")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--split-seed", type=int)
+    parser.add_argument("--mask-seed", type=int)
     parser.add_argument("--lr", type=float, default=0.0003)
+    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
+    parser.add_argument("--variant", choices=("both", *VARIANTS), help="Train or evaluate one variant (default: both)")
+    parser.add_argument("--smoke", action="store_true", help="Run one epoch on a small class-balanced subset")
+    parser.add_argument("--from-run", type=Path, help="Re-evaluate saved checkpoints with their recorded protocol")
     args = parser.parse_args()
-    if args.epochs < 1 or args.batch_size < 1 or args.lr <= 0 or args.seed < 0:
-        parser.error("epochs/batch-size/lr must be positive and seed nonnegative")
-    args.output.mkdir(parents=True, exist_ok=False)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model_name = "mobilenetv4_conv_small.e2400_r224_in1k"
+    if args.from_run:
+        previous = json.loads((args.from_run / "config.json").read_text(encoding="utf-8"))
+        for name in ("epochs", "seed", "split_seed", "mask_seed", "lr", "batch_size", "smoke"):
+            setattr(args, name, previous[name])
+        if args.variant is None:
+            args.variant = previous.get("variant", "both")
+    args.variant = args.variant or "both"
+    variants = VARIANTS if args.variant == "both" else (args.variant,)
+    if args.split_seed is None:
+        args.split_seed = args.seed
+    if args.mask_seed is None:
+        args.mask_seed = args.seed
+    if args.smoke:
+        args.epochs = 1
+    if (min(args.epochs, args.batch_size, args.threads) < 1 or not 0 <= args.split_seed < 2**32
+            or not 0 <= args.seed < 2**32 or not 0 <= args.mask_seed < 2**32 or not 0 < args.lr < float("inf")):
+        parser.error("epochs, batch size, threads and LR must be positive; seeds must be unsigned 32-bit")
+
+    device = device_for_run(args.threads)
+    model, config = load_pretrained(args.weights)
     torch.manual_seed(args.seed)
-    base = timm.create_model(model_name, pretrained=True, num_classes=37)
-    config = timm.data.resolve_model_data_config(base)
-    initial_state = base.state_dict()
-    train_transform = timm.data.create_transform(
-        **config, is_training=True, re_prob=0.0)
-    eval_transform = timm.data.create_transform(**config, is_training=False)
+    model.reset_classifier(CLASSES)
+    model.to(device, memory_format=torch.channels_last)
+    train_data, val, test, test_ids, records, classes, split_rows = prepare_data(args, config)
+    if args.from_run and (classes != previous["classes"] or train_data.indices != previous["train_indices"]
+                          or val.indices != previous["validation_indices"] or test_ids != previous["test_indices"]):
+        raise ValueError("The current dataset and split do not match the saved run")
+    args.output.mkdir(parents=True, exist_ok=False)
+    write_csv(args.output / "split.csv", ("split", "index", "image", "class_id", "class_name"), split_rows)
+    write_json(args.output / "config.json", {
+        **run_metadata(device, config), "dataset": "Oxford-IIIT Pet", "classes": classes,
+        "epochs": args.epochs, "batch_size": args.batch_size, "seed": args.seed,
+        "split_seed": args.split_seed, "mask_seed": args.mask_seed, "lr": args.lr,
+        "smoke": args.smoke, "variant": args.variant, "optimizer": "AdamW", "weight_decay": 0.01,
+        "loss": "CrossEntropyLoss",
+        "training_transform": str(train_data.dataset.transform),
+        "selection": "highest clean validation Top-1; earliest epoch on ties",
+        "erasing": ERASING, "test_mask_fraction": MASK_FRACTION,
+        "train_indices": train_data.indices, "validation_indices": val.indices, "test_indices": test_ids,
+    })
+    print(f"Oxford-IIIT Pet train/val/test: {len(train_data)}/{len(val)}/{len(test_ids)}", flush=True)
+    checkpoint_dir = args.from_run or args.output
+    if args.from_run is None:
+        initial_state = {name: param.detach().clone() for name, param in model.state_dict().items()}
+        val_loader = loader(val, args, device)
+        history = []
+        for variant in variants:
+            history.extend(train(model, train_data, val_loader, initial_state, variant, args, device))
+            write_csv(args.output / "training.csv", ("variant", "epoch", "train_loss", "val_correct",
+                      "val_samples", "val_accuracy", "saved_checkpoint", "seconds"), history)
 
-    def dataset(split, transform):
-        return OxfordIIITPet(args.data, split=split, transform=transform, download=True)
-
-    trainval = dataset("trainval", eval_transform)
-    labels = [int(line.split()[1]) - 1 for line in
-              (args.data / "oxford-iiit-pet" / "annotations" / "trainval.txt")
-              .read_text().splitlines() if line.strip() and not line.startswith("#")]
-    if len(labels) != len(trainval):
-        raise ValueError("Annotation count differs from the dataset length")
-    train_ids, val_ids = train_test_split(
-        list(range(len(trainval))), test_size=0.2, stratify=labels, random_state=args.seed)
-    test = dataset("test", eval_transform)
-    erase = RandomErasing(p=0.25, scale=(0.02, 0.20), ratio=(0.3, 3.3), value=0)
-
-    def augmented(image):
-        return erase(train_transform(image))
-
-    (args.output / "config.json").write_text(json.dumps({
-        **vars(args), "model": model_name, "device": str(device),
-        "torch_version": torch.__version__, "timm_version": timm.__version__,
-        "data_config": config, "train_indices": train_ids, "validation_indices": val_ids,
-        "erase_probability": 0.25, "erase_scale": [0.02, 0.20],
-        "test_mask_fraction": 0.25,
-    }, default=str, indent=2))
-
-    def loader(data, shuffle=False):
-        return DataLoader(data, batch_size=args.batch_size, shuffle=shuffle,
-                          generator=torch.Generator().manual_seed(args.seed))
-
-    val_loader = loader(Subset(trainval, val_ids))
-    tests = {"clean": loader(test), "masked": loader(MaskedTest(test, 0.25, args.seed))}
+    masked = MaskedTest(test, args.mask_seed)
+    test_loaders = {name: loader(Subset(dataset, test_ids), args, device)
+                    for name, dataset in zip(CONDITIONS, (test, masked), strict=True)}
     scores, rows = [], []
-    for variant, transform in (("baseline", train_transform), ("random_erasing", augmented)):
-        torch.manual_seed(args.seed)
-        model = timm.create_model(model_name, pretrained=False, num_classes=37)
-        model.load_state_dict(initial_state)
-        model.to(device)
-        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
-        loss_fn = nn.CrossEntropyLoss()
-        train_loader = loader(Subset(dataset("trainval", transform), train_ids), shuffle=True)
-        best_accuracy = -1.0
-        checkpoint = args.output / f"{variant}.pt"
-        for epoch in range(args.epochs):
-            model.train()
-            for images, targets in train_loader:
-                optimizer.zero_grad()
-                loss = loss_fn(model(images.to(device)), targets.to(device))
-                loss.backward()
-                optimizer.step()
-            accuracy, _, _, _ = evaluate(model, val_loader, device)
-            print(f"{variant} epoch={epoch + 1} val_accuracy={accuracy:.4f}", flush=True)
-            if accuracy > best_accuracy:
-                best_accuracy = accuracy
-                torch.save(model.state_dict(), checkpoint)
-        model.load_state_dict(torch.load(checkpoint, map_location=device, weights_only=True))
-        for condition, test_loader in tests.items():
-            accuracy, macro_f1, truth, predictions = evaluate(model, test_loader, device)
-            scores.append((variant, condition, len(truth), accuracy, macro_f1))
-            rows.extend((variant, condition, index, test.classes[label], test.classes[pred])
-                        for index, (label, pred) in enumerate(zip(truth, predictions)))
-    for name, header, records in (
-        ("metrics.csv", ("variant", "condition", "samples", "accuracy", "macro_f1"), scores),
-        ("predictions.csv", ("variant", "condition", "test_index", "label", "prediction"), rows),
-    ):
-        with (args.output / name).open("w", newline="", encoding="utf-8") as stream:
-            writer = csv.writer(stream)
-            writer.writerow(header)
-            writer.writerows(records)
+    for variant in variants:
+        checkpoint = torch.load(checkpoint_dir / f"{variant}.pt", map_location=device, weights_only=True)
+        model.load_state_dict(checkpoint)
+        for condition, batches in test_loaders.items():
+            truth, predictions, correct = evaluate(model, batches, device)
+            accuracy = correct / len(truth)
+            macro_f1 = f1_score(truth, predictions, labels=range(CLASSES), average="macro", zero_division=0)
+            scores.append((variant, condition, len(truth), accuracy, macro_f1, correct))
+            print(f"{variant} {condition}: {correct}/{len(truth)}, Top-1 {accuracy:.4%}, macro-F1 {macro_f1:.4%}", flush=True)
+            for idx, label, predicted in zip(test_ids, truth, predictions, strict=True):
+                name, expected_label = records[idx]
+                if label != expected_label:
+                    raise ValueError(f"Test label differs from annotation for {name}")
+                rows.append((variant, condition, idx, classes[label], classes[predicted], name, label, predicted))
+    write_csv(args.output / "metrics.csv", ("variant", "condition", "samples", "accuracy", "macro_f1", "correct"), scores)
+    write_csv(args.output / "predictions.csv", ("variant", "condition", "test_index", "label", "prediction",
+              "image", "class_id", "prediction_id"), rows)
 
 
 if __name__ == "__main__":

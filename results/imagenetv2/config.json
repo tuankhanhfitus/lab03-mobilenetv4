@@ -1,0 +1,39 @@
+{
+  "model": "mobilenetv4_conv_small.e2400_r224_in1k",
+  "weights_repository": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
+  "weights_revision": "331fb803779522b685cf942e15f914fb6741c1eb",
+  "weights_sha256": "7a7102ec18f62bbfb555b6fe829bbb5af749516b84174926c29ffdfdfc03aec4",
+  "preprocessing": {
+    "input_size": [
+      3,
+      224,
+      224
+    ],
+    "interpolation": "bicubic",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "crop_pct": 0.875,
+    "crop_mode": "center"
+  },
+  "python_version": "3.13.3",
+  "torch_version": "2.8.0+cpu",
+  "torchvision_version": "0.23.0+cpu",
+  "timm_version": "1.0.32",
+  "device": "cpu",
+  "hardware": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "threads": 3,
+  "platform": "win32",
+  "dataset": "ImageNetV2 MatchedFrequency",
+  "dataset_source": "https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c",
+  "batch_size": 32,
+  "smoke": false,
+  "classes": 1000
+}

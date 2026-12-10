@@ -1,6 +1,6 @@
 # Lab 03 · MobileNetV4
 
-Nhóm tái lập một kết quả của MobileNetV4-Conv-Small, đánh giá trên Oxford-IIIT Pet và chọn Option 2 để kiểm tra Random Erasing có giúp mô hình phân loại tốt hơn khi ảnh bị che một phần hay không.
+Nhóm đánh giá MobileNetV4-Conv-Small theo giao thức đối chiếu với paper, fine-tune trên Oxford-IIIT Pet và chọn Option 2 để kiểm tra Random Erasing có giúp mô hình phân loại tốt hơn khi ảnh bị che một phần hay không.
 
 [Paper MobileNetV4 — ECCV 2024](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/5647_ECCV_2024_paper.php)
 
@@ -9,7 +9,7 @@ Nhóm tái lập một kết quả của MobileNetV4-Conv-Small, đánh giá tr�
 | Thành viên | Công việc | Nơi làm và đầu ra |
 |---|---|---|
 | **Phát Dương** | Phân tích paper, UIB, Mobile MQA, vẽ sơ đồ Conv-Small, chọn kết quả tái lập | [docs/paper-notes.md](docs/paper-notes.md). Bàn giao cấu hình tham chiếu cho Khánh Lê. |
-| **Khánh Lê** | Dựng pipeline, tái lập kết quả paper hoặc đánh giá tương đương, chuẩn bị split Oxford-IIIT Pet và baseline | Thêm mã vào `src/`, cập nhật [docs/baseline.md](docs/baseline.md). Bàn giao cấu hình, split, checkpoint và log. |
+| **Khánh Lê** | Dựng pipeline, đánh giá checkpoint theo giao thức đối chiếu, chuẩn bị split Oxford-IIIT Pet và baseline | [docs/baseline.md](docs/baseline.md) ghi kết quả, cấu hình, split, checkpoint và log. |
 | **Khanh Nguyen** | Thêm Random Erasing, so sánh hai mô hình trên ảnh gốc và ảnh bị che, phân tích lỗi và tổng hợp video | [scripts/run_random_erasing.py](scripts/run_random_erasing.py), [docs/random-erasing.md](docs/random-erasing.md) và phần Results and Discussion. |
 
 ## Cấu trúc
@@ -19,27 +19,35 @@ lab03-mobilenetv4/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── src/                      # Module dùng chung
 ├── scripts/
-│   └── run_random_erasing.py # Lệnh chạy thí nghiệm
+│   ├── eval_imagenet.py      # Đánh giá checkpoint có 1.000 lớp
+│   ├── run_random_erasing.py # Baseline và Random Erasing, chung pipeline Pet
+│   └── check_results.py      # Tính lại chỉ số từ dự đoán và kiểm tra split
 ├── configs/                  # Cấu hình và cách ghi lại split
 ├── docs/                     # Ghi chú của từng thành viên
 ├── results/                  # Bảng và hình từ các lượt chạy
 └── reports/                  # Checklist và nội dung báo cáo
 ```
 
-## Chạy mã hiện có
+## Chạy thí nghiệm
 
-Từ thư mục gốc, trên Python 3.10+ hoặc Colab có GPU:
+Chạy từ thư mục gốc bằng Python 3.10+ hoặc trong Colab có GPU.
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/run_random_erasing.py --output runs/pet-seed42 --epochs 5 --seed 42
+python scripts/run_random_erasing.py --data data/pet --output runs/pet-baseline --variant baseline --seed 42 --split-seed 42 --mask-seed 42
 ```
 
-Colab cần thêm `!` trước mỗi lệnh nếu chạy trong một ô notebook. Lần đầu cần Internet để tải dataset và trọng số. Có thể dùng `--epochs 1` với tên output khác để kiểm tra một lượt huấn luyện.
+Lần đầu cần Internet để tải Oxford-IIIT Pet và checkpoint tham chiếu. Dùng `--smoke` và thư mục đầu ra khác để chạy một epoch trên tập con đủ 37 lớp. Khi ghép thí nghiệm Random Erasing, dùng `--variant both` cùng checkpoint, tham số và hai seed split/mặt nạ.
 
-Script độc lập chạy hai biến thể trên Oxford-IIIT Pet. Kết quả nằm trong `runs/pet-seed42/` gồm cấu hình và split, bảng chỉ số, dự đoán từng ảnh và checkpoint. Phần tái lập kết quả paper do Khánh Lê bổ sung riêng. Khi pipeline chung sẵn sàng, dùng cùng split, checkpoint khởi tạo và cấu hình để chạy lại cả hai biến thể.
+Tải archive `imagenetv2-matched-frequency.tar.gz` và giải nén vào `data/imagenetv2` trước khi chạy lệnh đánh giá. [Nguồn ImageNetV2 MatchedFrequency](https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c)
+
+```bash
+python scripts/eval_imagenet.py --dataset imagenetv2 --data data/imagenetv2/imagenetv2-matched-frequency-format-val --output runs/imagenetv2
+python scripts/check_results.py --imagenet runs/imagenetv2 --pet runs/pet-baseline
+```
+
+Nếu có ImageNet-1K validation chính thức đã sắp theo thư mục WordNet synset, dùng `--dataset imagenet1k --data <validation-root>`. Nếu chạy trong ô Colab, thêm `!` trước mỗi lệnh. Kết quả và hướng dẫn đánh giá lại checkpoint ở [docs/baseline.md](docs/baseline.md).
 
 ## Làm việc nhóm
 

@@ -1,0 +1,6 @@
+ImageNetV2 MatchedFrequency: 10000 images on cpu with 3 CPU threads
+Evaluated 2048 images
+Evaluated 4096 images
+Evaluated 6144 images
+Evaluated 8192 images
+Top-1: 6096/10000 = 60.9600%

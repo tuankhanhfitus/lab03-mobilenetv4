@@ -1,0 +1,19 @@
+Oxford-IIIT Pet train/val/test: 2944/736/3669
+Training baseline on cpu, 2944 train images, 92 batches
+baseline epoch 1 batch 40/92
+baseline epoch 1 batch 80/92
+baseline epoch=1 loss=2.4883 val_accuracy=0.6834 (89.9s)
+baseline epoch 2 batch 40/92
+baseline epoch 2 batch 80/92
+baseline epoch=2 loss=1.2831 val_accuracy=0.7663 (83.3s)
+baseline epoch 3 batch 40/92
+baseline epoch 3 batch 80/92
+baseline epoch=3 loss=1.0339 val_accuracy=0.8030 (83.3s)
+baseline epoch 4 batch 40/92
+baseline epoch 4 batch 80/92
+baseline epoch=4 loss=0.9265 val_accuracy=0.8179 (82.8s)
+baseline epoch 5 batch 40/92
+baseline epoch 5 batch 80/92
+baseline epoch=5 loss=0.8412 val_accuracy=0.8030 (83.3s)
+baseline clean: 2873/3669, Top-1 78.3047%, macro-F1 77.7670%
+baseline masked: 2204/3669, Top-1 60.0709%, macro-F1 59.6698%

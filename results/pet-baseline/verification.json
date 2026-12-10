@@ -1,0 +1,34 @@
+{
+  "imagenet": {
+    "dataset": "ImageNetV2 MatchedFrequency",
+    "samples": "10000",
+    "correct": "6096",
+    "accuracy": "0.6096"
+  },
+  "pet": {
+    "splits": {
+      "train": 2944,
+      "validation": 736,
+      "test": 3669
+    },
+    "metrics": [
+      {
+        "variant": "baseline",
+        "condition": "clean",
+        "samples": "3669",
+        "accuracy": "0.783047151812483",
+        "macro_f1": "0.7776695265598467",
+        "correct": "2873"
+      },
+      {
+        "variant": "baseline",
+        "condition": "masked",
+        "samples": "3669",
+        "accuracy": "0.6007086399563913",
+        "macro_f1": "0.5966982940434514",
+        "correct": "2204"
+      }
+    ],
+    "deltas": {}
+  }
+}

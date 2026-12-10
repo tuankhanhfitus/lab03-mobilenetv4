@@ -1,0 +1,2 @@
+dataset,samples,correct,accuracy
+ImageNetV2 MatchedFrequency,10000,6096,0.6096
