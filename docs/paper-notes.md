@@ -2,7 +2,6 @@
 
 Phần phân tích paper và kiến trúc đã được bàn giao:
 
-- [Bản HTML có sơ đồ, bảng và liên kết nguồn](PhatDuong_MobileNetV4.html).
 - [Bản PDF để đọc và ghép nội dung báo cáo](../reports/PhatDuong_MobileNetV4.pdf).
 
 ## Nội dung đã chuẩn bị
