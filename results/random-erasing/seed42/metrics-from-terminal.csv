@@ -1,0 +1,5 @@
+variant,condition,samples,correct,top1_percent,macro_f1_percent
+baseline,clean,3669,2943,80.2126,79.9691
+baseline,masked,3669,2193,59.7711,59.4449
+random_erasing,clean,3669,2899,79.0134,78.6098
+random_erasing,masked,3669,2363,64.4045,64.1608
