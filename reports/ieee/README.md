@@ -4,16 +4,12 @@
 
 ## Phần lý thuyết · Dương Châu Phát (24127480)
 
-- `phat-theory-preview.pdf`: bản xem trước ba mục lý thuyết theo IEEEtran conference A4.
 - `sections/phat-theory.tex`: nguồn phần Introduction, Related Work và Proposed Model/Method; sử dụng `amsmath`, `amssymb`, `graphicx`, `url`.
-- Sơ đồ vector được vẽ trực tiếp bằng LaTeX. Biên dịch bản preview từ thư mục gốc: `tectonic reports/ieee/phat-theory-preview.tex`.
-- `PhatDuong_video-guide.txt`: gợi ý trình bày và câu hỏi ôn tập.
+- Sơ đồ vector được vẽ trực tiếp bằng LaTeX.
 
 ## Experimental Setup · Lê Văn Quốc Khánh (24127418)
 
-- [Nguồn Experimental Setup](sections/khanh-experimental-setup.tex) và [PDF xem trước](khanh-setup-preview.pdf).
-- Biên dịch bản preview từ thư mục gốc: `tectonic reports/ieee/khanh-setup-preview.tex`.
-- [Gợi ý trình bày video](KhanhLe_video-guide.txt).
+- [Nguồn Experimental Setup](sections/khanh-experimental-setup.tex).
 
 ## Results and Discussion · Nguyễn Tuấn Khanh (24127415)
 

@@ -2,7 +2,7 @@
 
 Phần phân tích paper và kiến trúc đã được bàn giao:
 
-- [Phần phân tích paper và kiến trúc của Dương Châu Phát](../reports/ieee/phat-theory-preview.pdf).
+- [Phần phân tích paper và kiến trúc của Dương Châu Phát](../reports/ieee/sections/phat-theory.tex).
 
 ## Nội dung đã chuẩn bị
 
@@ -31,4 +31,4 @@ Nguồn và bản xem trước của phần lý thuyết nằm trong [reports/ie
 
 [Báo cáo nhóm](../reports/ieee/Lab03_MobileNetV4_IEEE.pdf) · [Video demo](../video/Lab03_MobileNetV4_Demo.mp4).
 
-Các bản preview và [gợi ý thuyết minh](../reports/ieee/PhatDuong_video-guide.txt) là tài liệu hỗ trợ; dùng báo cáo nhóm và kết quả lượt chạy cặp làm nguồn chính khi trình bày.
+Báo cáo nhóm và kết quả thực nghiệm là nguồn tham chiếu chính.

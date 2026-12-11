@@ -42,7 +42,6 @@ lab03-mobilenetv4/
 │   ├── run_random_erasing.py # Baseline và Random Erasing, chung pipeline Pet
 │   ├── check_results.py      # Tính lại chỉ số từ dự đoán và kiểm tra split
 │   └── lab_utils.py          # Nạp checkpoint và tiện ích dùng chung
-├── configs/                  # Cấu hình và cách ghi lại split
 ├── docs/                     # Ghi chú của từng thành viên
 ├── results/                  # Bảng và hình từ các lượt chạy
 ├── reports/                  # Báo cáo và tài liệu IEEE
