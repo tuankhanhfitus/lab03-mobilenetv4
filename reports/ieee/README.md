@@ -1,17 +1,25 @@
-# Bàn giao các mục báo cáo IEEE
+# Báo cáo IEEE
+
+[Báo cáo PDF nhóm](Lab03_MobileNetV4_IEEE.pdf) là đường dẫn báo cáo chính thức trong repository. Khi cập nhật bản cuối, đồng bộ PDF và nguồn LaTeX tương ứng; kiểm tra đúng template IEEE Conference của Moodle.
 
 ## Phần lý thuyết · Dương Châu Phát (24127480)
 
-- `phat-theory-preview.pdf`: bản xem trước ba mục lý thuyết theo IEEEtran conference A4, chưa phải toàn bộ báo cáo nhóm.
-- `sections/phat-theory.tex`: ghép sau Abstract vào báo cáo chung. Cần các gói amsmath, amssymb, graphicx, url. Giữ citation keys và chuyển bibliography trong phat-theory-preview.tex sang tài liệu chung.
-- Ghép Results and Discussion, Abstract và Conclusion theo số liệu thực nghiệm đã đối chiếu.
-- Sơ đồ vector được vẽ trực tiếp bằng LaTeX, không dùng HTML. Lệnh biên dịch: tectonic reports/ieee/phat-theory-preview.tex.
-- Chưa có mẫu Moodle trong repo. Bản này dùng IEEEtran tiêu chuẩn; cần đối chiếu các tùy chỉnh riêng nếu mẫu Moodle có yêu cầu khác.
-- `PhatDuong_video-guide.txt`: lời gợi ý và câu hỏi ôn tập, không phải video đã quay.
+- `phat-theory-preview.pdf`: bản xem trước ba mục lý thuyết theo IEEEtran conference A4.
+- `sections/phat-theory.tex`: nguồn phần Introduction, Related Work và Proposed Model/Method; sử dụng `amsmath`, `amssymb`, `graphicx`, `url`.
+- Sơ đồ vector được vẽ trực tiếp bằng LaTeX. Biên dịch bản preview từ thư mục gốc: `tectonic reports/ieee/phat-theory-preview.tex`.
+- `PhatDuong_video-guide.txt`: gợi ý trình bày và câu hỏi ôn tập.
 
 ## Experimental Setup · Lê Văn Quốc Khánh (24127418)
 
-- [Mục Experimental Setup](sections/khanh-experimental-setup.tex) đặt sau Proposed Model/Method và trước Results and Discussion bằng `\input{sections/khanh-experimental-setup}`. Mục dùng các gói `amsmath` và `url`, cùng năm khóa trích dẫn đã có trong phần Dương Châu Phát (24127480) (`timm`, `imagenetv2`, `mnv4`, `pet`, `erasing`).
-- [PDF xem trước](khanh-setup-preview.pdf) dùng IEEEtran conference A4. Chạy `tectonic reports/ieee/khanh-setup-preview.tex` để dựng lại.
-- [Lời trình bày cho video](KhanhLe_video-guide.txt) có thời lượng khoảng 3 phút và chỉ rõ tệp mở khi quay.
-- Cả bốn hàng trong [bảng Random Erasing](../random-erasing.md) lấy từ cùng lượt `pet-comparison-seed42`. [Bằng chứng của lượt chạy](../../results/random-erasing/seed42/)
+- [Nguồn Experimental Setup](sections/khanh-experimental-setup.tex) và [PDF xem trước](khanh-setup-preview.pdf).
+- Biên dịch bản preview từ thư mục gốc: `tectonic reports/ieee/khanh-setup-preview.tex`.
+- [Gợi ý trình bày video](KhanhLe_video-guide.txt).
+
+## Results and Discussion · Nguyễn Tuấn Khanh (24127415)
+
+- [Kết quả và phân tích lỗi](../random-erasing.md).
+- [Bằng chứng của lượt chạy cặp](../../results/random-erasing/seed42/).
+
+Các bản preview chỉ chứa từng phần, không thay thế báo cáo nhóm. Cả bốn hàng trong bảng so sánh lấy từ cùng lượt `seed42`. Không trộn baseline chạy riêng với baseline của lượt chạy cặp. Khi kiểm tra báo cáo cuối, đối chiếu số liệu với metrics và verification, ghi rõ giới hạn kiểm chứng ImageNetV2, đồng thời kiểm tra citations và bố cục PDF.
+
+[Checklist báo cáo và video](../README.md)

@@ -6,13 +6,29 @@ Nhóm đánh giá MobileNetV4-Conv-Small theo giao thức đối chiếu với p
 
 [Báo cáo IEEE](reports/ieee/Lab03_MobileNetV4_IEEE.pdf) · [Video demo](video/Lab03_MobileNetV4_Demo.mp4)
 
-## Phân công
+## Thành viên và đóng góp
 
 | Thành viên | MSSV | Công việc | Nơi làm và đầu ra |
 |---|---|---|---|
-| **Dương Châu Phát** | 24127480 | Phân tích paper, UIB, Mobile MQA, vẽ sơ đồ Conv-Small, chọn kết quả tái lập | [docs/paper-notes.md](docs/paper-notes.md). Bàn giao cấu hình tham chiếu cho Lê Văn Quốc Khánh (24127418). |
+| **Dương Châu Phát** | 24127480 | Phân tích paper, UIB, Mobile MQA, vẽ sơ đồ Conv-Small, chọn kết quả tái lập | [docs/paper-notes.md](docs/paper-notes.md). Cấu hình tham chiếu dùng cho đánh giá checkpoint. |
 | **Lê Văn Quốc Khánh** | 24127418 | Dựng pipeline, đánh giá checkpoint theo giao thức đối chiếu, chuẩn bị split Oxford-IIIT Pet và baseline | [docs/baseline.md](docs/baseline.md) ghi kết quả, cấu hình, split, checkpoint và log. |
-| **Nguyễn Tuấn Khanh** | 24127415 | Thêm Random Erasing, so sánh hai mô hình trên ảnh gốc và ảnh bị che, phân tích lỗi và tổng hợp video | [scripts/run_random_erasing.py](scripts/run_random_erasing.py), [docs/random-erasing.md](docs/random-erasing.md) và phần Results and Discussion. |
+| **Nguyễn Tuấn Khanh** | 24127415 | Thêm Random Erasing, so sánh hai mô hình trên ảnh gốc và ảnh bị che, phân tích lỗi và tổng hợp video | [scripts/run_random_erasing.py](scripts/run_random_erasing.py), [docs/random-erasing.md](docs/random-erasing.md) và [báo cáo kết quả](reports/random-erasing.md). |
+
+## Kết quả thực nghiệm
+
+**ImageNetV2 MatchedFrequency:** MobileNetV4-Conv-Small đạt Top-1 **60,96% (6.096/10.000)**. Đây là đánh giá tương đương với checkpoint công khai, không phải tái lập chính xác kết quả 73,8% trên ImageNet-1K của paper vì hai tập dữ liệu khác nhau.
+
+**Oxford-IIIT Pet:** 37 lớp; 2.944 ảnh train, 736 ảnh validation, 3.669 ảnh test. Bảng dưới lấy từ cùng lượt so sánh `seed42`, không trộn với baseline chạy riêng.
+
+| Mô hình | Clean Top-1 | Clean Macro-F1 | Masked Top-1 | Masked Macro-F1 |
+|---|---:|---:|---:|---:|
+| Baseline | 80,21% | 79,97% | 59,77% | 59,44% |
+| Random Erasing | 79,01% | 78,61% | 64,40% | 64,16% |
+| Chênh lệch (điểm phần trăm) | −1,20 | −1,36 | +4,63 | +4,72 |
+
+Random Erasing cải thiện khả năng chịu che khuất trong giao thức che 25% diện tích nhưng làm giảm nhẹ độ chính xác trên ảnh gốc. Kết luận chỉ áp dụng cho một seed, một mức che tổng hợp và dataset đã đánh giá.
+
+[Kết quả chi tiết và phân tích lỗi](reports/random-erasing.md) · [Dữ liệu thực nghiệm](results/README.md) · [Kiểm chứng kết quả](results/random-erasing/seed42/verification.json)
 
 ## Cấu trúc
 
@@ -24,40 +40,65 @@ lab03-mobilenetv4/
 ├── scripts/
 │   ├── eval_imagenet.py      # Đánh giá checkpoint có 1.000 lớp
 │   ├── run_random_erasing.py # Baseline và Random Erasing, chung pipeline Pet
-│   └── check_results.py      # Tính lại chỉ số từ dự đoán và kiểm tra split
+│   ├── check_results.py      # Tính lại chỉ số từ dự đoán và kiểm tra split
+│   └── lab_utils.py          # Nạp checkpoint và tiện ích dùng chung
 ├── configs/                  # Cấu hình và cách ghi lại split
 ├── docs/                     # Ghi chú của từng thành viên
 ├── results/                  # Bảng và hình từ các lượt chạy
-└── reports/                  # Checklist và nội dung báo cáo
+├── reports/                  # Báo cáo và tài liệu IEEE
+└── video/                    # Video demo
 ```
 
-## Chạy thí nghiệm
+## Cài đặt và chạy thí nghiệm
 
-Chạy từ thư mục gốc bằng Python 3.10+ hoặc trong Colab có GPU.
+Chạy từ thư mục gốc bằng Python 3.10 trở lên (nên dùng Python 3.11 cho môi trường mới). Lần đầu cần Internet để cài thư viện, tải dữ liệu và checkpoint. Chọn thư mục đầu ra chưa tồn tại cho mỗi lần chạy.
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/run_random_erasing.py --data data/pet --output runs/pet-baseline --variant baseline --seed 42 --split-seed 42 --mask-seed 42
 ```
 
-Lần đầu cần Internet để tải Oxford-IIIT Pet và checkpoint tham chiếu. Dùng `--smoke` và thư mục đầu ra khác để chạy một epoch trên tập con đủ 37 lớp. Khi ghép thí nghiệm Random Erasing, dùng `--variant both` cùng checkpoint, tham số và hai seed split/mặt nạ.
-
-Tải archive `imagenetv2-matched-frequency.tar.gz` và giải nén vào `data/imagenetv2` trước khi chạy lệnh đánh giá. [Nguồn ImageNetV2 MatchedFrequency](https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c)
+### 1. Kiểm chứng kết quả Random Erasing đã lưu (không cần training)
 
 ```bash
-python scripts/eval_imagenet.py --dataset imagenetv2 --data data/imagenetv2/imagenetv2-matched-frequency-format-val --output runs/imagenetv2
-python scripts/check_results.py --imagenet runs/imagenetv2 --pet runs/pet-baseline
+python -c "import json; from pathlib import Path; from scripts.check_results import check_pet; print(json.dumps(check_pet(Path('results/random-erasing/seed42')), indent=2))"
 ```
 
-Nếu có ImageNet-1K validation chính thức đã sắp theo thư mục WordNet synset, dùng `--dataset imagenet1k --data <validation-root>`. Nếu chạy trong ô Colab, thêm `!` trước mỗi lệnh. Kết quả và hướng dẫn đánh giá lại checkpoint ở [docs/baseline.md](docs/baseline.md).
+Lệnh tính lại Top-1, Macro-F1, kiểm tra tính nhất quán của các mẫu test với `split.csv` và báo cáo chênh lệch giữa hai mô hình. Kết quả đã lưu tại [verification.json](results/random-erasing/seed42/verification.json). Không cần tải dataset hoặc checkpoint để thực hiện bước này.
 
-## Làm việc nhóm
+### 2. Chạy thử và tái lập thí nghiệm Pet
 
-1. Dương Châu Phát (24127480) gửi kết quả paper cần đối chiếu và giao thức đánh giá.
-2. Lê Văn Quốc Khánh (24127418) chốt split, seed, cấu hình và bàn giao baseline. Nguyễn Tuấn Khanh (24127415) có thể chuẩn bị cách tạo ảnh bị che trong lúc chờ.
-3. Nguyễn Tuấn Khanh (24127415) chạy so sánh, cập nhật số liệu thật và chọn ví dụ sai. Cả nhóm đối chiếu số liệu với log, hoàn thiện báo cáo và video.
-4. Mỗi người làm trên nhánh riêng và mở pull request vào `main`. Ghi cách chạy và nguồn dữ liệu trong tài liệu liên quan. Chia sẻ dataset, checkpoint lớn hoặc log thô qua đường dẫn ngoài khi cần.
+```bash
+python scripts/run_random_erasing.py --data data/pet --output runs/pet-smoke --variant both --smoke
+python scripts/run_random_erasing.py --data data/pet --output runs/pet-comparison-seed42 --variant both --epochs 5 --batch-size 32 --seed 42 --split-seed 42 --mask-seed 42 --lr 0.0003 --threads 8
+```
 
-Sau khi chạy, đưa bảng kết quả chọn lọc vào [results/](results/), ghi cấu hình theo [configs/](configs/) và điền [báo cáo Random Erasing](reports/random-erasing.md).
+Lệnh `--smoke` chỉ dùng kiểm tra pipeline trên tập con đủ 37 lớp, không dùng làm kết quả báo cáo. Để huấn luyện riêng baseline, chọn `--variant baseline` và thư mục đầu ra khác. Cả hai mô hình trong lượt chạy cặp sử dụng cùng trọng số khởi tạo, split và giao thức đánh giá.
 
-Xem [checklist báo cáo và video](reports/README.md).
+### 3. Đánh giá ImageNetV2
+
+Tải archive `imagenetv2-matched-frequency.tar.gz` từ [nguồn ImageNetV2 MatchedFrequency](https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c) và giải nén vào `data/imagenetv2` trước khi chạy:
+
+```bash
+python scripts/eval_imagenet.py --dataset imagenetv2 --data data/imagenetv2/imagenetv2-matched-frequency-format-val --output runs/imagenetv2 --batch-size 32 --threads 3
+```
+
+Nếu có ImageNet-1K validation chính thức sắp theo WordNet synset, có thể dùng `--dataset imagenet1k --data <validation-root>` thay cho ImageNetV2. Trong ô Colab, thêm `!` trước các lệnh shell.
+
+### 4. Kiểm chứng cả hai thí nghiệm sau khi chạy lại
+
+```bash
+python scripts/check_results.py --imagenet runs/imagenetv2 --pet runs/pet-comparison-seed42
+```
+
+Lệnh trên yêu cầu cả hai thư mục chứa `predictions.csv` và các tệp kết quả tương ứng. Kết quả ImageNetV2 đã công bố trong repo gồm metrics, ví dụ, cấu hình và log, nhưng chưa có toàn bộ `predictions.csv`; do đó không thể tính lại độc lập từ từng dự đoán của lượt chạy gốc. Có thể dùng bước 1 để kiểm chứng riêng Pet hoặc chạy lại ImageNetV2 vào thư mục mới nếu cần.
+
+## Tài liệu và khả năng tái lập
+
+- [Phân tích paper](docs/paper-notes.md).
+- [Experimental Setup và baseline](docs/baseline.md).
+- [Random Erasing: thiết kế và cách chạy](docs/random-erasing.md).
+- [Results and Discussion](reports/random-erasing.md).
+- [Danh mục kết quả](results/README.md).
+- [Báo cáo và checklist nộp bài](reports/README.md).
+
+Các checkpoint và dataset lớn có thể giữ cục bộ trong thư mục dữ liệu/lượt chạy. Không ghi đè kết quả đã công bố bằng lượt chạy mới; ghi lại cấu hình và môi trường riêng vì kết quả có thể khác giữa các phiên bản thư viện hoặc thiết bị.
