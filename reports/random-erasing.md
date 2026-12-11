@@ -21,17 +21,22 @@ Kết quả ủng hộ giả thuyết rằng Random Erasing giúp mô hình ch�
 
 ## Phân tích lỗi theo từng ảnh
 
-Cả hai mô hình đều dự đoán đúng hai ảnh dưới đây ở điều kiện ảnh gốc. Sau khi che 25% ảnh, dự đoán thay đổi như sau.
+Cả hai mô hình đều dự đoán đúng ba ảnh dưới đây ở điều kiện ảnh gốc. Sau khi che 25% ảnh, dự đoán thay đổi như sau.
 
 | Ảnh (chỉ số test) | Nhãn thật | Baseline khi che | Random Erasing khi che |
 |---|---|---|---|
 | `Abyssinian_223.jpg` (17) | Abyssinian | American Bulldog | Abyssinian |
 | `Abyssinian_202.jpg` (1) | Abyssinian | Miniature Pinscher | Miniature Pinscher |
+| `Abyssinian_201.jpg` (0) | Abyssinian | Abyssinian | Miniature Pinscher |
 
-Ở ảnh thứ nhất, mô hình huấn luyện với Random Erasing giữ được nhãn đúng sau khi che. Ở ảnh thứ hai, cả hai mô hình cùng đổi sang một nhãn sai. Hai ví dụ minh họa cả lợi ích và giới hạn của phương pháp trong điều kiện đã thử. Ví dụ được chọn dựa trên dự đoán từng ảnh.
+Ở ảnh thứ nhất, mô hình huấn luyện với Random Erasing giữ được nhãn đúng sau khi che, trong khi baseline dự đoán sai. Ở ảnh thứ hai, cả hai mô hình cùng đổi sang một nhãn sai. Ngược lại, ở ảnh thứ ba, baseline vẫn dự đoán đúng nhưng Random Erasing nhầm sang Miniature Pinscher. Ba ví dụ được chọn dựa trên dự đoán từng ảnh, minh họa cả lợi ích và giới hạn của phương pháp.
+
+Trên toàn bộ 3.669 ảnh test bị che, có 559 ảnh chỉ Random Erasing dự đoán đúng và 389 ảnh chỉ baseline dự đoán đúng. Chênh lệch 170 ảnh tương ứng với mức tăng Top-1 là 4,63 điểm phần trăm. Như vậy, Random Erasing cải thiện khả năng chịu che khuất xét trên toàn tập test nhưng không đảm bảo cải thiện trên từng ảnh. Chưa thể xác định nguyên nhân cụ thể của mỗi lỗi nếu không phân tích thêm ảnh và vùng bị che.
 
 ## Bằng chứng thực nghiệm
 
 - [Bảng chỉ số gốc](../results/random-erasing/seed42/metrics.csv)
 - [Dự đoán từng ảnh](../results/random-erasing/seed42/predictions.csv)
 - [Cấu hình](../results/random-erasing/seed42/config.json) và [log huấn luyện](../results/random-erasing/seed42/training.csv)
+- [Danh sách phân chia dữ liệu](../results/random-erasing/seed42/split.csv)
+- [Kết quả kiểm chứng](../results/random-erasing/seed42/verification.json) (từ hàm `check_pet()` trong `scripts/check_results.py`)
