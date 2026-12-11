@@ -24,3 +24,9 @@ Phần phân tích paper và kiến trúc đã được bàn giao:
 ## Phần còn phải đối chiếu khi tích hợp
 
 Tài liệu này là phân tích và đề xuất giao thức, **không phải log kết quả thực nghiệm của nhóm**. Khánh Lê cần xác nhận model/checkpoint, preprocessing, split và cấu hình chạy thực tế. Abstract và kết luận thực nghiệm chỉ hoàn thiện sau khi có số liệu baseline/Random Erasing. PDF hiện tại là phần bàn giao cá nhân, chưa phải báo cáo nhóm theo mẫu IEEE.
+
+## Phần lý thuyết đã chuyển sang IEEE
+
+Nguồn LaTeX dùng lớp IEEEtran và bản PDF xem trước nằm trong [reports/ieee](../reports/ieee/README.md). Ba mục Introduction, Related Work, Proposed Model/Method có sơ đồ vector UIB và Conv-Small, phương trình loss, trích dẫn và mô tả phạm vi thực nghiệm hiện tại. Xem file README để ghép vào nguồn IEEE chung; repo chưa có toàn bộ bài IEEE chung.
+
+Lời gợi ý thuyết minh tiếng Việt, nội dung cần hiểu và câu hỏi tự ôn nằm trong [PhatDuong_video-guide.txt](../reports/ieee/PhatDuong_video-guide.txt). Video chưa được quay. Phần thực nghiệm và kết quả phải ghép theo cấu hình paired run hiện tại, không trộn với lượt baseline cũ.

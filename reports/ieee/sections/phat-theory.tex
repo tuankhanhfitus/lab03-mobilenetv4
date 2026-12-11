@@ -1,0 +1,81 @@
+\section{Introduction}
+Image classification maps an input image to one of a predefined set of categories. For on-device use, predictive quality must be considered together with memory consumption and execution time. Parameter count and multiply--accumulate operations describe only part of this trade-off: memory movement, operator support, numerical precision, and the inference backend also affect latency. Consequently, a model that is inexpensive in arithmetic operations need not be fastest on every device.
+
+MobileNetV4 targets efficient image recognition across heterogeneous mobile hardware~\cite{mnv4}. ECCV is listed as A* in CORE2023 and ICORE2026~\cite{core}. This project studies its convolution-only Small variant, uses a public pretrained implementation, and investigates a training-pipeline modification: Random Erasing. The downstream task is supervised classification of 37 Oxford-IIIT Pet breeds~\cite{pet}. Each RGB image has one breed label; the model returns one score per class.
+
+The experimental contribution concerns robustness to partial image occlusion. A controlled comparison fine-tunes the same architecture with and without Random Erasing, then evaluates both on identical clean and synthetically masked test images. This is a training-pipeline experiment, not a newly invented architecture or augmentation method. The hypothesis is that exposing the model to erased regions during training may reduce reliance on a small visible area. Whether this helps, and any loss on clean images, must be established from the paired measurements.
+
+A separate checkpoint evaluation uses ImageNetV2. It is a cross-dataset reference evaluation, rather than an exact reproduction of the paper's ImageNet-1K validation score~\cite{imagenetv2}. The following method description specifies the model and the boundaries of this comparison; implementation settings and measured outcomes are reported separately.
+
+\section{Related Work}
+MobileNetV1 uses depthwise-separable convolution to reduce computation~\cite{mnv1}. MobileNetV2 introduces inverted residuals and linear bottlenecks: spatial filtering operates in an expanded representation, followed by projection to fewer channels~\cite{mnv2}. MobileNetV3 combines architecture search with hardware-aware design choices~\cite{mnv3}. ConvNeXt provides another convolutional design perspective with spatial filtering before channel expansion~\cite{convnext}. These works motivate studying the placement of spatial and channel operations rather than treating all convolution blocks as interchangeable.
+
+MobileNetV4 unifies several block patterns through the Universal Inverted Bottleneck (UIB) and also studies attention, search, and distillation~\cite{mnv4}. Our comparison holds the chosen architecture fixed. It therefore evaluates a training modification, not the independent contribution of each component of the MobileNetV4 paper.
+
+Random Erasing generates partially erased training images~\cite{erasing}. We reuse the published augmentation idea and examine its effect under our own paired Pet evaluation protocol. The contribution is the controlled comparison and analysis, including cases where the change fails. Improved performance under a fixed synthetic mask does not establish robustness to every real-world obstruction.
+
+\section{Proposed Model/Method}
+\subsection{Task, Representation, and Objective}
+Let $x\in\mathbb{R}^{3\times224\times224}$ be a preprocessed image and $y\in\{1,\ldots,K\}$ its label. The network produces logits $z=f_\theta(x)\in\mathbb{R}^{K}$, with $K=1000$ for the reference checkpoint and $K=37$ for Pet. The predicted label is $\hat y=\arg\max_k z_k$. Training minimizes cross-entropy,
+\begin{equation}
+\mathcal{L}(x,y)=-\log\frac{\exp(z_y)}{\sum_{k=1}^{K}\exp(z_k)}.
+\end{equation}
+The implementation passes raw logits to PyTorch's cross-entropy loss; a separate softmax is unnecessary before this loss. Softmax scores are not automatically calibrated confidence estimates.
+
+\subsection{Universal Inverted Bottleneck}
+UIB places optional depthwise operations before and after pointwise expansion, followed by a linear projection. Fig.~\ref{fig:uib} shows the conceptual order. Depthwise filtering processes spatial information independently within each channel; a $1\times1$ convolution mixes channels. A residual addition is used only when the block configuration permits it and tensor shapes agree.
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{c}
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize Input}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize Optional start depthwise convolution}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize $1\times1$ pointwise expansion}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize Optional middle depthwise convolution}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize $1\times1$ linear projection}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize Output; residual addition when permitted}}
+\end{tabular}
+\caption{Conceptual UIB operator order, redrawn from~\cite{mnv4}. Optional operators distinguish IB, ConvNeXt-like, FFN, and ExtraDW configurations.}
+\label{fig:uib}
+\end{figure}
+
+For equal output resolution, a depthwise $k\times k$ filter costs approximately $HWk^2C$ MACs, whereas dense convolution costs approximately $HWk^2C_{in}C_{out}$. Pointwise mixing still has a cost; replacing one operator does not make the whole block free. These expressions explain arithmetic differences, not measured hardware latency.
+
+\subsection{Conv-Small Architecture}
+Fig.~\ref{fig:small} summarizes Appendix D, Table 11 of~\cite{mnv4}. Shapes are $H\times W\times C$; PyTorch stores a batch as $B\times C\times H\times W$. Kernel pairs denote start and middle depthwise sizes, with zero denoting absence.
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{c}
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize RGB input: $224\times224\times3$}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize Stem $3\times3$, stride 2: $112\times112\times32$}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize Two FusedIB blocks, stride 2 each\\$56\times56\times32\ \rightarrow\ 28\times28\times64$}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize ExtraDW $(5,5)$, stride 2; IB $(0,3)\times4$;\\ConvNeXt-like $(3,0)$: $14\times14\times96$}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize ExtraDW $(3,3)$, stride 2; ExtraDW $(5,5)$;\\IB $(0,5)\times2$; IB $(0,3)\times2$: $7\times7\times128$}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize $1\times1$ convolution: $7\times7\times960$\\Global average pooling: $1\times1\times960$}}\\[1mm]
+$\downarrow$\\[1mm]
+\fbox{\parbox{0.91\columnwidth}{\centering\footnotesize $1\times1$ projection: $1\times1\times1280$\\Classifier: $K$ logits ($K=37$ for Pet)}}
+\end{tabular}
+\caption{Conv-Small stage diagram, redrawn from the paper's architecture specification~\cite{mnv4}. The public timm implementation expresses the classifier through its own head modules.}
+\label{fig:small}
+\end{figure}
+
+The group uses \texttt{mobilenetv4\_conv\_small.}\allowbreak\texttt{e2400\_r224\_in1k}~\cite{timm}, replacing its classifier and fine-tuning the model for Pet. Pretrained weights are reused; the group does not repeat architecture search or ImageNet pretraining. The paper's Table 6 reports 73.8\% ImageNet-1K Top-1 for Conv-Small; the 75.5\% result in Table 9 uses additional distillation and is a different reference setting~\cite{mnv4}. Neither number is our Pet accuracy.
+
+\subsection{Mobile MQA, Search, and Distillation}
+Mobile Multi-Query Attention shares key/value representations across query heads and reduces key/value spatial resolution to lower attention overhead. It belongs to the hybrid variants; \textbf{the Conv-Small model used here has no Mobile MQA blocks}. NAS selects architecture choices, while distillation transfers training information from a teacher. We explain these paper components for completeness but do not implement new NAS, teacher training, or distillation in this study.
+
+\subsection{Training-Pipeline Modification and Evaluation Boundary}
+In the paired run, the Random Erasing branch uses probability 0.25, area fraction in $[0.02,0.20]$, aspect ratio in $[0.3,3.3]$, and fill value zero on normalized tensors. Erasing affects training only. Both models use the same initial state, split, and controlled augmentation protocol. Clean validation Top-1 selects each checkpoint. At test time, the same deterministic $112\times112$ mask covers 25\% of a $224\times224$ image for both models. This fixed test mask is separate from stochastic training erasing.
+
+Top-1 measures the fraction of correctly classified images. Macro-F1 averages per-class F1 over all 37 breeds, giving equal weight to each class. Test measurements are used for the final comparison, not for selecting checkpoints. The complete run configuration and measured outcomes must be taken from \texttt{results/random-erasing/seed42/}, rather than mixed with the earlier standalone baseline. This protocol supports a bounded claim about the tested occlusion setting; it does not demonstrate mobile-device speed or universal occlusion robustness.

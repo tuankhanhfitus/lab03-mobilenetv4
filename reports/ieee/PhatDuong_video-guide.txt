@@ -1,0 +1,31 @@
+HƯỚNG DẪN QUAY PHẦN PHÁT DƯƠNG — khoảng 4–5 phút
+
+0:00 — Hiển thị Introduction.
+“Em phụ trách phân tích bài báo MobileNetV4 và kiến trúc mà nhóm sử dụng. Nhóm phân loại ảnh vào 37 giống chó mèo, dùng MobileNetV4-Conv-Small. Nhóm thử thêm Random Erasing khi train để xem mô hình có nhận diện tốt hơn khi ảnh bị che hay không.”
+
+0:40 — Hiển thị Related Work.
+“MobileNet hướng đến cân bằng độ chính xác, bộ nhớ và tốc độ trên thiết bị di động. Ít phép tính chưa chắc chạy nhanh trên mọi thiết bị vì còn phụ thuộc bộ nhớ, toán tử và phần cứng. Nhóm chưa benchmark trên điện thoại; thí nghiệm thực tế chạy CPU.”
+
+1:15 — Hiển thị sơ đồ UIB.
+“Depthwise convolution lọc không gian riêng từng kênh; tích chập 1 nhân 1 trộn các kênh. UIB có thể đặt depthwise ở trước và sau bước mở rộng kênh, rồi chiếu về số kênh đầu ra. Bật tắt hai vị trí này tạo các biến thể. ExtraDW dùng cả hai. Đường tắt chỉ cộng khi cấu hình cho phép và hình dạng tensor phù hợp.”
+
+2:15 — Hiển thị sơ đồ Conv-Small.
+“Ảnh đầu vào 224 nhân 224 với 3 kênh. Các stage giảm chiều rộng, chiều cao và xử lý các bản đồ đặc trưng. Cuối backbone có bản đồ 7 nhân 7 với 128 kênh. Phần head mở rộng lên 960 kênh, lấy trung bình toàn cục rồi tạo biểu diễn 1280 chiều. Nhóm thay đầu phân loại 1000 lớp bằng 37 lớp cho Pet.”
+
+3:10 — Hiển thị mục Mobile MQA.
+“Mobile MQA chia sẻ key/value giữa các đầu query và giảm kích thước không gian của key/value để giảm chi phí attention. Thành phần này thuộc các bản hybrid. Conv-Small mà nhóm sử dụng không có Mobile MQA. Nhóm không tự chạy NAS hay distillation.”
+
+3:45 — Chuyển sang phần thực nghiệm.
+“Paper báo cáo 73,8% trên ImageNet-1K. Nhóm đo 60,96% trên ImageNetV2, nên đây là đánh giá đối chiếu khác tập, không tái lập cùng giao thức. Random Erasing là thay đổi dữ liệu lúc train, không thay kiến trúc. Khi test, hai mô hình được chấm trên cùng ảnh và vị trí che. Sau đây là phần thiết lập và kết quả của các bạn phụ trách thực nghiệm.”
+
+CÂU HỎI TỰ ÔN
+- Đầu ra là gì? 37 logits, chọn argmax. Logit là điểm thô, không phải xác suất đã hiệu chỉnh.
+- Kênh là gì? Bản đồ đặc trưng. Các kênh trong mô hình không chỉ là ba màu RGB.
+- Nhóm tự tạo kiến trúc? Không, dùng mô hình và pretrained checkpoint có trích dẫn.
+- Train erasing và test che giống nhau? Không. Train ngẫu nhiên; test che 112×112 cố định theo seed và ảnh.
+- MQA có được chạy không? Không, nhóm chạy Conv-Small.
+- Nhóm chứng minh tốc độ điện thoại? Chưa.
+- Hai accuracy khác dataset có so trực tiếp được không? Không.
+
+CÁCH TẬP
+Đọc và hiểu từng đoạn rồi giải thích lại bằng lời mình. Chưa hiểu Q/K/V thì học khái niệm trước khi quay. Chỉ chuột vào sơ đồ khi nói, không cần đọc từng kernel. Có thể quay màn hình và giọng nói từng đoạn để nhóm ghép. Đây chỉ là đoạn lý thuyết; video nhóm còn phải giải thích code, minh họa đánh giá và phân tích kết quả thực nghiệm.
