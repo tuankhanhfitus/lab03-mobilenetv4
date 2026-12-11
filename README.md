@@ -101,4 +101,15 @@ Lệnh trên yêu cầu cả hai thư mục chứa `predictions.csv` và các t�
 - [Danh mục kết quả](results/README.md).
 - [Báo cáo và checklist nộp bài](reports/README.md).
 
-Các checkpoint và dataset lớn có thể giữ cục bộ trong thư mục dữ liệu/lượt chạy. Không ghi đè kết quả đã công bố bằng lượt chạy mới; ghi lại cấu hình và môi trường riêng vì kết quả có thể khác giữa các phiên bản thư viện hoặc thiết bị.
+## Checkpoint đã fine-tune
+
+[Download fine-tuned model checkpoints (Google Drive)](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv?usp=sharing)
+
+Thư mục Google Drive dùng để bàn giao trọng số mô hình đã fine-tune. Khi tải checkpoint, đối chiếu với cấu hình của đúng lượt chạy và kiểm tra SHA-256 nếu có mã hash tham chiếu. Checkpoint của baseline chạy riêng không được dùng thay cho baseline của lượt so sánh Random Erasing `seed42`.
+
+- [Cấu hình baseline chạy riêng](results/pet-baseline/config.json) · [SHA-256 checkpoint](results/pet-baseline/checkpoint.sha256).
+- [Cấu hình lượt so sánh Random Erasing seed42](results/random-erasing/seed42/config.json).
+
+Checkpoint có thể hỗ trợ suy luận và đánh giá lại mô hình tương ứng mà không cần huấn luyện lại. Để kiểm chứng các chỉ số đã lưu của Random Erasing, chỉ cần thực hiện bước 1 ở trên; không cần tải checkpoint hoặc dataset.
+
+Các checkpoint và dataset lớn không cần đưa trực tiếp vào Git. Không ghi đè kết quả đã công bố bằng lượt chạy mới; ghi lại cấu hình và môi trường riêng vì kết quả có thể khác giữa các phiên bản thư viện hoặc thiết bị.
