@@ -2,7 +2,7 @@
 
 Phần phân tích paper và kiến trúc đã được bàn giao:
 
-- [Bản PDF để đọc và ghép nội dung báo cáo](../reports/PhatDuong_MobileNetV4.pdf).
+- [Phần phân tích paper và kiến trúc của Dương Châu Phát](../reports/ieee/phat-theory-preview.pdf).
 
 ## Nội dung đã chuẩn bị
 
