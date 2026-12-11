@@ -1,0 +1,52 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{fontspec}
+\newfontfamily\memberfont{DejaVu Serif}
+\usepackage{amsmath,amssymb,graphicx,url}
+
+\begin{document}
+\title{MobileNetV4-Conv-Small for Pet Classification\\and Occlusion-Robustness Analysis}
+\author{\IEEEauthorblockN{{\memberfont Nguyễn Tuấn Khanh}}\IEEEauthorblockA{MSSV 24127415}\and \IEEEauthorblockN{{\memberfont Lê Văn Quốc Khánh}}\IEEEauthorblockA{MSSV 24127418}\and \IEEEauthorblockN{{\memberfont Dương Châu Phát}}\IEEEauthorblockA{MSSV 24127480}}
+\maketitle
+\begin{abstract}
+We examine whether Random Erasing during fine-tuning helps MobileNetV4-Conv-Small classify partially occluded pet images. A pretrained checkpoint yields 60.96\% Top-1 accuracy on ImageNetV2 MatchedFrequency. On Oxford-IIIT Pet, we compare two fine-tuning runs with shared initialization, split and sampling order. A fixed-area square mask covers one quarter of each test image. With Random Erasing, masked Top-1 accuracy rises from 59.77\% to 64.40\%, while clean accuracy falls from 80.21\% to 79.01\%. The paired predictions show that erasing corrects some errors and introduces others. Results describe one training seed and one synthetic occlusion protocol.
+\end{abstract}
+\input{sections/phat-theory}
+\input{sections/khanh-experimental-setup}
+\section{Results and Discussion}
+Table~\ref{tab:comparison} compares the checkpoints selected on validation data. On the masked test set, training with Random Erasing yields 170 more correct classifications overall. The gain of 4.72 percentage points in macro-F1 indicates that the improvement also appears in a metric that weights breeds equally.
+\begin{table}[ht]
+\centering
+\caption{Paired Oxford-IIIT Pet results on 3,669 test images.}
+\label{tab:comparison}
+\small
+\begin{tabular}{llrrr}\hline
+Training & Test input & Correct & Top-1 (\%) & Macro-F1 (\%)\\\hline
+Baseline & Clean & 2,943 & 80.21 & 79.97\\
+Erasing & Clean & 2,899 & 79.01 & 78.61\\
+Baseline & Masked & 2,193 & 59.77 & 59.44\\
+Erasing & Masked & 2,363 & 64.40 & 64.16\\\hline
+\end{tabular}
+\end{table}
+\subsection{Which predictions changed?}
+For masked inputs, 559 images are classified correctly only by the erasing model, and 389 only by the baseline. For clean inputs the counts are 315 and 359 respectively. The net changes are therefore $+170$ masked and $-44$ clean. The clean-to-masked accuracy drop is 20.44 points for the baseline and 14.61 points for the erasing model.
+
+Both models correctly classify the clean images \path{Abyssinian_223.jpg} and \path{Abyssinian_202.jpg}. On the masked version of the first, the baseline predicts American Bulldog while the erasing model retains the true breed. On the second, both predict Miniature Pinscher after masking. These paired examples illustrate how a net gain can coexist with individual failures.
+
+\subsection{Interpretation and limitations}
+Randomly hiding training patches may encourage classification from evidence outside a single discriminative region. The predictions are consistent with that explanation, although the experiment does not identify which visual features each model uses. Performance is measured with a single seed and a square mask of fixed area. Repeating training across seeds and varying mask size, shape, and location would test the stability of the observed trade-off. Mobile-device latency was outside the empirical evaluation.
+
+\section{Conclusion}
+Random Erasing improved masked Top-1 by 4.63 percentage points at a cost of 1.20 points on clean images in this paired experiment. Its usefulness therefore depends on how frequently inputs are occluded. The ImageNetV2 evaluation provides a separate reference for the pretrained checkpoint, while the Pet comparison isolates the training modification under the group's test protocol.
+\begin{thebibliography}{00}
+\bibitem{mnv4} D. Qin et al., ``MobileNetV4: Universal Models for the Mobile Ecosystem,'' in \emph{ECCV}, 2024, doi: 10.1007/978-3-031-73661-2\_5.
+\bibitem{mnv1} A. G. Howard et al., ``MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications,'' arXiv:1704.04861, 2017.
+\bibitem{mnv2} M. Sandler et al., ``MobileNetV2: Inverted Residuals and Linear Bottlenecks,'' in \emph{CVPR}, 2018.
+\bibitem{mnv3} A. Howard et al., ``Searching for MobileNetV3,'' in \emph{ICCV}, 2019.
+\bibitem{convnext} Z. Liu et al., ``A ConvNet for the 2020s,'' in \emph{CVPR}, 2022.
+\bibitem{erasing} Z. Zhong, L. Zheng, G. Kang, S. Li, and Y. Yang, ``Random Erasing Data Augmentation,'' in \emph{AAAI}, vol. 34, no. 07, pp. 13001--13008, 2020.
+\bibitem{pet} O. M. Parkhi, A. Vedaldi, A. Zisserman, and C. V. Jawahar, ``Cats and Dogs,'' in \emph{CVPR}, 2012.
+\bibitem{imagenetv2} B. Recht, R. Roelofs, L. Schmidt, and V. Shankar, ``Do ImageNet Classifiers Generalize to ImageNet?'' in \emph{ICML}, 2019.
+\bibitem{timm} R. Wightman et al., ``PyTorch Image Models (timm),'' MobileNetV4 checkpoint, revision 331fb803779522b685cf942e15f914fb6741c1eb. [Online]. Available: \url{https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k}
+\bibitem{core} ICORE Conference Portal, ``European Conference on Computer Vision,' CORE2023 / ICORE2026, rank A*. [Online]. Available: \url{https://portal.core.edu.au/conf-ranks/479/}. Accessed: Dec. 11, 2026.
+\end{thebibliography}
+\end{document}

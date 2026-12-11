@@ -1,4 +1,4 @@
-# Lab 03 · Phần Khanh Nguyen
+# Lab 03 · Phần Nguyễn Tuấn Khanh (24127415)
 
 Thử nghiệm Random Erasing trên MobileNetV4-Conv-Small fine-tune cho Oxford-IIIT Pet. Hai lượt chạy khởi tạo từ cùng trọng số, dùng cùng tập train/validation và chọn checkpoint theo accuracy trên validation. Tập test được đánh giá ở hai điều kiện, ảnh gốc và ảnh che khoảng 25% diện tích. Mỗi ảnh có vị trí che cố định theo seed và chỉ số ảnh. Giá trị điền bằng 0 trên tensor đã chuẩn hóa.
 
@@ -12,7 +12,7 @@ python scripts/run_random_erasing.py --output runs/smoke --epochs 1
 python scripts/run_random_erasing.py --output runs/seed42 --epochs 5 --seed 42
 ```
 
-Trên Colab thêm `!` trước mỗi lệnh khi chạy trong ô notebook. Mỗi lượt cần đường dẫn output mới. Nếu đủ thời gian, chạy thêm với seed khác và báo cáo trung bình cùng độ dao động. Nếu đã có pipeline của Khánh Lê, ghép Random Erasing ngay sau phép biến đổi tensor dành cho train, dùng lại split, checkpoint khởi tạo và cấu hình của nhóm, rồi chạy lại cả hai cấu hình.
+Trên Colab thêm `!` trước mỗi lệnh khi chạy trong ô notebook. Mỗi lượt cần đường dẫn output mới. Nếu đủ thời gian, chạy thêm với seed khác và báo cáo trung bình cùng độ dao động. Nếu đã có pipeline của Lê Văn Quốc Khánh (24127418), ghép Random Erasing ngay sau phép biến đổi tensor dành cho train, dùng lại split, checkpoint khởi tạo và cấu hình của nhóm, rồi chạy lại cả hai cấu hình.
 
 ## Đầu ra
 

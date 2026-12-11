@@ -1,4 +1,4 @@
-# Kết quả Random Erasing · Khanh Nguyen
+# Kết quả Random Erasing · Nguyễn Tuấn Khanh (24127415)
 
 ## Thiết lập
 

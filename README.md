@@ -4,13 +4,15 @@ Nhóm đánh giá MobileNetV4-Conv-Small theo giao thức đối chiếu với p
 
 [Paper MobileNetV4 — ECCV 2024](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/5647_ECCV_2024_paper.php)
 
+[Báo cáo IEEE](reports/ieee/Lab03_MobileNetV4_IEEE.pdf) · [Video demo](video/Lab03_MobileNetV4_Demo.mp4)
+
 ## Phân công
 
-| Thành viên | Công việc | Nơi làm và đầu ra |
-|---|---|---|
-| **Phát Dương** | Phân tích paper, UIB, Mobile MQA, vẽ sơ đồ Conv-Small, chọn kết quả tái lập | [docs/paper-notes.md](docs/paper-notes.md). Bàn giao cấu hình tham chiếu cho Khánh Lê. |
-| **Khánh Lê** | Dựng pipeline, đánh giá checkpoint theo giao thức đối chiếu, chuẩn bị split Oxford-IIIT Pet và baseline | [docs/baseline.md](docs/baseline.md) ghi kết quả, cấu hình, split, checkpoint và log. |
-| **Khanh Nguyen** | Thêm Random Erasing, so sánh hai mô hình trên ảnh gốc và ảnh bị che, phân tích lỗi và tổng hợp video | [scripts/run_random_erasing.py](scripts/run_random_erasing.py), [docs/random-erasing.md](docs/random-erasing.md) và phần Results and Discussion. |
+| Thành viên | MSSV | Công việc | Nơi làm và đầu ra |
+|---|---|---|---|
+| **Dương Châu Phát** | 24127480 | Phân tích paper, UIB, Mobile MQA, vẽ sơ đồ Conv-Small, chọn kết quả tái lập | [docs/paper-notes.md](docs/paper-notes.md). Bàn giao cấu hình tham chiếu cho Lê Văn Quốc Khánh (24127418). |
+| **Lê Văn Quốc Khánh** | 24127418 | Dựng pipeline, đánh giá checkpoint theo giao thức đối chiếu, chuẩn bị split Oxford-IIIT Pet và baseline | [docs/baseline.md](docs/baseline.md) ghi kết quả, cấu hình, split, checkpoint và log. |
+| **Nguyễn Tuấn Khanh** | 24127415 | Thêm Random Erasing, so sánh hai mô hình trên ảnh gốc và ảnh bị che, phân tích lỗi và tổng hợp video | [scripts/run_random_erasing.py](scripts/run_random_erasing.py), [docs/random-erasing.md](docs/random-erasing.md) và phần Results and Discussion. |
 
 ## Cấu trúc
 
@@ -51,9 +53,9 @@ Nếu có ImageNet-1K validation chính thức đã sắp theo thư mục WordNe
 
 ## Làm việc nhóm
 
-1. Phát Dương gửi kết quả paper cần đối chiếu và giao thức đánh giá.
-2. Khánh Lê chốt split, seed, cấu hình và bàn giao baseline. Khanh Nguyen có thể chuẩn bị cách tạo ảnh bị che trong lúc chờ.
-3. Khanh Nguyen chạy so sánh, cập nhật số liệu thật và chọn ví dụ sai. Cả nhóm đối chiếu số liệu với log, hoàn thiện báo cáo và video.
+1. Dương Châu Phát (24127480) gửi kết quả paper cần đối chiếu và giao thức đánh giá.
+2. Lê Văn Quốc Khánh (24127418) chốt split, seed, cấu hình và bàn giao baseline. Nguyễn Tuấn Khanh (24127415) có thể chuẩn bị cách tạo ảnh bị che trong lúc chờ.
+3. Nguyễn Tuấn Khanh (24127415) chạy so sánh, cập nhật số liệu thật và chọn ví dụ sai. Cả nhóm đối chiếu số liệu với log, hoàn thiện báo cáo và video.
 4. Mỗi người làm trên nhánh riêng và mở pull request vào `main`. Ghi cách chạy và nguồn dữ liệu trong tài liệu liên quan. Chia sẻ dataset, checkpoint lớn hoặc log thô qua đường dẫn ngoài khi cần.
 
 Sau khi chạy, đưa bảng kết quả chọn lọc vào [results/](results/), ghi cấu hình theo [configs/](configs/) và điền [báo cáo Random Erasing](reports/random-erasing.md).

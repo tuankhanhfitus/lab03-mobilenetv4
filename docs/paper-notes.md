@@ -1,4 +1,4 @@
-# Paper notes · Phát Dương
+# Paper notes · Dương Châu Phát (24127480)
 
 Phần phân tích paper và kiến trúc đã được bàn giao:
 
@@ -9,7 +9,7 @@ Phần phân tích paper và kiến trúc đã được bàn giao:
 - Thông tin trích dẫn MobileNetV4, ECCV 2024, DOI và nguồn tra cứu hạng CORE.
 - Introduction, Related Work, sơ đồ MobileNetV4-Conv-Small, giải thích UIB, Mobile MQA, NAS và distillation.
 - Đối chiếu luồng tensor với mã tham chiếu timm được liên kết tới commit cụ thể.
-- Các kết quả tham chiếu của paper và cấu hình đánh giá bàn giao cho Khánh Lê.
+- Các kết quả tham chiếu của paper và cấu hình đánh giá bàn giao cho Lê Văn Quốc Khánh (24127418).
 - Thuật ngữ vấn đáp, danh sách kiểm tra khi ghép báo cáo IEEE và tài liệu tham khảo.
 
 ## Mốc đối chiếu và bàn giao baseline
@@ -23,7 +23,7 @@ Phần phân tích paper và kiến trúc đã được bàn giao:
 
 ## Phần còn phải đối chiếu khi tích hợp
 
-Tài liệu này là phân tích và đề xuất giao thức, **không phải log kết quả thực nghiệm của nhóm**. Khánh Lê cần xác nhận model/checkpoint, preprocessing, split và cấu hình chạy thực tế. Abstract và kết luận thực nghiệm chỉ hoàn thiện sau khi có số liệu baseline/Random Erasing. PDF hiện tại là phần bàn giao cá nhân, chưa phải báo cáo nhóm theo mẫu IEEE.
+Tài liệu này là phân tích và đề xuất giao thức, **không phải log kết quả thực nghiệm của nhóm**. Lê Văn Quốc Khánh (24127418) cần xác nhận model/checkpoint, preprocessing, split và cấu hình chạy thực tế. Abstract và kết luận thực nghiệm chỉ hoàn thiện sau khi có số liệu baseline/Random Erasing. PDF hiện tại là phần bàn giao cá nhân, chưa phải báo cáo nhóm theo mẫu IEEE.
 
 ## Phần lý thuyết đã chuyển sang IEEE
 

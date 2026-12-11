@@ -1,4 +1,4 @@
-# Experimental Setup · Khánh Lê
+# Experimental Setup · Lê Văn Quốc Khánh (24127418)
 
 ## Đánh giá đối chiếu với paper
 

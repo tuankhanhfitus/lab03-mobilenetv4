@@ -1,4 +1,4 @@
-HƯỚNG DẪN QUAY PHẦN PHÁT DƯƠNG — khoảng 4–5 phút
+HƯỚNG DẪN QUAY PHẦN Dương Châu Phát (24127480) — khoảng 4–5 phút
 
 0:00 — Hiển thị Introduction.
 “Em phụ trách phân tích bài báo MobileNetV4 và kiến trúc mà nhóm sử dụng. Nhóm phân loại ảnh vào 37 giống chó mèo, dùng MobileNetV4-Conv-Small. Nhóm thử thêm Random Erasing khi train để xem mô hình có nhận diện tốt hơn khi ảnh bị che hay không.”

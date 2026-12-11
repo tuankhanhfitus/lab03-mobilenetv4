@@ -2,9 +2,9 @@
 
 | Nội dung | Phụ trách |
 |---|---|
-| Introduction, Related Work, kiến trúc | Phát Dương |
-| Experimental Setup | Khánh Lê |
-| Results and Discussion, Conclusion | Khanh Nguyen |
+| Introduction, Related Work, kiến trúc | Dương Châu Phát (24127480) |
+| Experimental Setup | Lê Văn Quốc Khánh (24127418) |
+| Results and Discussion, Conclusion | Nguyễn Tuấn Khanh (24127415) |
 | Abstract, trích dẫn và kiểm tra lần cuối | Cả nhóm |
 
 - [ ] Báo cáo PDF theo mẫu IEEE Conference.
