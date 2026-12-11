@@ -101,11 +101,11 @@ Repo đã có đầy đủ [dự đoán ImageNetV2](results/imagenetv2/predictio
 - [Danh mục kết quả](results/README.md).
 - [Báo cáo và checklist nộp bài](reports/README.md).
 
-## Checkpoint đã fine-tune
+## Checkpoint đã huấn luyện (Fine-tuned Checkpoints)
 
 [Download fine-tuned model checkpoints (Google Drive)](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv?usp=sharing)
 
-Cả ba checkpoint fine-tune đã được bàn giao trên Google Drive; quyền chia sẻ qua liên kết và SHA-256 đã được đối chiếu. Giữ đúng checkpoint theo từng lượt chạy:
+Ba checkpoint fine-tune được cung cấp trên Google Drive để hỗ trợ suy luận, đánh giá lại mô hình và tái lập thực nghiệm. Tính toàn vẹn của các checkpoint được xác minh bằng SHA-256.
 
 | Đường dẫn tương đối trên Drive | SHA-256 |
 |---|---|
@@ -113,11 +113,11 @@ Cả ba checkpoint fine-tune đã được bàn giao trên Google Drive; quyền
 | `random-erasing/seed42/baseline/baseline.pt` | `6f282237a3e90e705cd742bcd7aa058c80284a490bc2805349e2c6827056539f` |
 | `random-erasing/seed42/improved/random_erasing.pt` | `2d89facc40692ada7f43c7022d6434fcb178baa322ab55f2a96a4b2216cc3db1` |
 
-Trên PowerShell, dùng `Get-FileHash <đường-dẫn-file> -Algorithm SHA256` để đối chiếu sau khi tải. Checkpoint của baseline chạy riêng không được dùng thay cho baseline của lượt so sánh Random Erasing `seed42`.
+Sử dụng lệnh `Get-FileHash <đường-dẫn-file> -Algorithm SHA256` trên PowerShell để kiểm tra tính toàn vẹn của checkpoint sau khi tải.
 
-- [Cấu hình baseline chạy riêng](results/pet-baseline/config.json) · [SHA-256 checkpoint](results/pet-baseline/checkpoint.sha256).
-- [Cấu hình lượt so sánh Random Erasing seed42](results/random-erasing/seed42/config.json).
+Hai checkpoint Baseline thuộc các lượt thực nghiệm độc lập. Kết quả so sánh Random Erasing sử dụng cặp checkpoint trong thư mục `random-erasing/seed42/`.
 
-Checkpoint có thể hỗ trợ suy luận và đánh giá lại mô hình tương ứng mà không cần huấn luyện lại. Để kiểm chứng các chỉ số đã lưu, thực hiện bước 4 ở trên; không cần tải checkpoint hoặc dataset.
+- [Cấu hình Baseline chạy riêng](results/pet-baseline/config.json) · [SHA-256 checkpoint](results/pet-baseline/checkpoint.sha256).
+- [Cấu hình thí nghiệm Random Erasing (seed 42)](results/random-erasing/seed42/config.json).
 
-Các checkpoint và dataset lớn không cần đưa trực tiếp vào Git. Không ghi đè kết quả đã công bố bằng lượt chạy mới; ghi lại cấu hình và môi trường riêng vì kết quả có thể khác giữa các phiên bản thư viện hoặc thiết bị.
+Các chỉ số thực nghiệm đã lưu có thể được kiểm chứng bằng quy trình ở bước 4 mà không cần tải checkpoint, dataset hoặc huấn luyện lại mô hình.
