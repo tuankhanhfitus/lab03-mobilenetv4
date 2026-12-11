@@ -28,7 +28,7 @@ Theo [log huấn luyện](../results/pet-baseline/training.csv), checkpoint đư
 | Ảnh gốc | 2.873 / 3.669 | 78,30% | 77,77% |
 | Ảnh che 25% | 2.204 / 3.669 | 60,07% | 59,67% |
 
-Top-1 của baseline giảm **18,23 điểm phần trăm** khi che ảnh trong giao thức này. Đây là mốc đối chứng để nhóm đánh giá Random Erasing trên cùng danh sách ảnh và vị trí che. [Kết quả baseline](../results/pet-baseline/)
+Top-1 của baseline trong lượt chạy riêng giảm **18,23 điểm phần trăm** khi che ảnh. Bảng so sánh của nhóm dùng baseline được huấn luyện trong cùng lượt `pet-comparison-seed42` với bản Random Erasing. Baseline của lượt chạy cặp đạt **80,21%** trên ảnh gốc và **59,77%** trên ảnh che. [Kết quả lượt baseline riêng](../results/pet-baseline/) · [Bảng so sánh của lượt chạy cặp](../reports/random-erasing.md)
 
 ## Chạy lại và bàn giao
 

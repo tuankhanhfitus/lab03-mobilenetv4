@@ -1,0 +1,18 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,url}
+
+\begin{document}
+\title{MobileNetV4-Conv-Small for Pet Classification\\and Occlusion-Robustness Analysis}
+\author{\IEEEauthorblockN{Khanh Le}\IEEEauthorblockA{Experimental setup contribution\\Introduction to Machine Learning, FIT--HCMUS}}
+\maketitle
+\input{sections/khanh-experimental-setup}
+
+\begin{thebibliography}{00}
+\bibitem{timm} R. Wightman et al., \emph{PyTorch Image Models (timm)}, MobileNetV4 checkpoint, revision 331fb803779522b685cf942e15f914fb6741c1eb. [Online]. Available: \url{https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k}
+\bibitem{imagenetv2} B. Recht, R. Roelofs, L. Schmidt, and V. Shankar, \emph{Do ImageNet Classifiers Generalize to ImageNet?}, in ICML, 2019.
+\bibitem{mnv4} D. Qin et al., \emph{MobileNetV4: Universal Models for the Mobile Ecosystem}, in ECCV, 2024, doi: 10.1007/978-3-031-73661-2\_5.
+\bibitem{pet} O. M. Parkhi, A. Vedaldi, A. Zisserman, and C. V. Jawahar, \emph{Cats and Dogs}, in CVPR, 2012.
+\bibitem{erasing} Z. Zhong, L. Zheng, G. Kang, S. Li, and Y. Yang, \emph{Random Erasing Data Augmentation}, in AAAI, vol. 34, no. 07, pp. 13001--13008, 2020.
+\end{thebibliography}
+\end{document}

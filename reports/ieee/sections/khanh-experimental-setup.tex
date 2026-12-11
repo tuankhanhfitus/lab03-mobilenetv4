@@ -1,0 +1,24 @@
+\section{Experimental Setup}
+
+\subsection{Reference Checkpoint Evaluation}
+We use the public timm MobileNetV4-Conv-Small checkpoint \texttt{mobilenetv4\_conv\_small.}\allowbreak\texttt{e2400\_r224\_in1k} at revision \texttt{331fb80}~\cite{timm}. For reference evaluation, the model retains its 1,000-class head and runs in evaluation mode with gradients disabled. We resize the shorter side of each RGB image to 256 pixels using bicubic interpolation, take a $224\times224$ center crop, and normalize using channel means $(0.485,0.456,0.406)$ and standard deviations $(0.229,0.224,0.225)$. Folder indices follow the checkpoint's ImageNet class order.
+
+On all 10,000 images of ImageNetV2 MatchedFrequency, the checkpoint correctly predicts 6,096 labels, yielding 60.96\% Top-1~\cite{imagenetv2}. The 73.8\% reported in Table~6 of the MobileNetV4 paper was measured on ImageNet-1K validation~\cite{mnv4}. The ImageNetV2 result provides a reference on a different image set.
+
+\subsection{Oxford-IIIT Pet Data and Training}
+Oxford-IIIT Pet contains 37 cat and dog breeds~\cite{pet}. We stratify the official trainval set by breed into 2,944 training images and 736 validation images with an 80/20 split. We reserve all 3,669 images of the official test set for evaluation, check filename disjointness across the three sets, and record the sample indices and class order. We replace the 1,000-class head with a 37-class linear classifier and fine-tune all model parameters.
+
+Both variants in \path{pet-comparison-seed42} start from the same pretrained backbone and the same initialized 37-class head. They use the same batch order, random resized crop to $224\times224$, horizontal flip, color jitter, and channel normalization. We train for five epochs with a batch size of 32, cross-entropy loss, and AdamW with learning rate $3\times10^{-4}$ and weight decay $0.01$. Training, split, and test mask seeds are all 42. We seed Python and PyTorch and isolate Random Erasing draws from the shared augmentation draws. The paired run uses eight CPU threads on Windows with Python 3.11.9, PyTorch 2.15.0+cpu, torchvision 0.29.2+cpu, and timm 1.0.32.
+
+In the modified variant, Random Erasing is applied only during training, with probability 0.25, area fraction $[0.02,0.20]$, aspect ratio $[0.3,3.3]$, and zero fill on the normalized tensor~\cite{erasing}. We select each checkpoint by its highest clean-validation Top-1, choosing the earlier epoch on ties. This selects epoch 5 for the baseline (627/736, 85.19\%) and epoch 4 for Random Erasing (620/736, 84.24\%).
+
+\subsection{Test Protocol and Metrics}
+Validation and clean testing use the same deterministic resize, crop, and normalization as the reference checkpoint. For the masked condition, we zero a $112\times112$ square on the normalized input, covering 25\% of its area. A generator seeded with $42$ plus the official test index determines the mask position. Both checkpoints receive the same 3,669 images and identical masks.
+
+Top-1 is the fraction of images whose highest-scoring class matches the true label. Macro-F1 gives each of the 37 breeds equal weight. For breed $c$, with true positives $\mathrm{TP}_c$, false positives $\mathrm{FP}_c$, and false negatives $\mathrm{FN}_c$, we compute
+\begin{equation}
+\mathrm{Macro\mbox{-}F1}
+=\frac{1}{37}\sum_{c=1}^{37}
+\frac{2\mathrm{TP}_c}{2\mathrm{TP}_c+\mathrm{FP}_c+\mathrm{FN}_c}.
+\end{equation}
+A class with zero denominator contributes zero. We compute both metrics from per-image predictions on each test condition. The paired experiment's baseline yields 80.21\% clean Top-1 and 59.77\% masked Top-1. All comparison rows are taken from \path{results/random-erasing/seed42/}.
