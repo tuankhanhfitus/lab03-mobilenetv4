@@ -28,7 +28,7 @@ Nhóm đánh giá MobileNetV4-Conv-Small theo giao thức đối chiếu với p
 
 Random Erasing cải thiện khả năng chịu che khuất trong giao thức che 25% diện tích nhưng làm giảm nhẹ độ chính xác trên ảnh gốc. Kết luận chỉ áp dụng cho một seed, một mức che tổng hợp và dataset đã đánh giá.
 
-[Kết quả chi tiết và phân tích lỗi](reports/random-erasing.md) · [Dữ liệu thực nghiệm](results/README.md) · [Kiểm chứng kết quả](results/random-erasing/seed42/verification.json)
+[Kết quả chi tiết và phân tích lỗi](reports/random-erasing.md) · [Dữ liệu thực nghiệm](results/README.md) · [Kiểm chứng kết quả tổng hợp](results/verification.json)
 
 ## Cấu trúc
 
@@ -84,13 +84,13 @@ python scripts/eval_imagenet.py --dataset imagenetv2 --data data/imagenetv2/imag
 
 Nếu có ImageNet-1K validation chính thức sắp theo WordNet synset, có thể dùng `--dataset imagenet1k --data <validation-root>` thay cho ImageNetV2. Trong ô Colab, thêm `!` trước các lệnh shell.
 
-### 4. Kiểm chứng cả hai thí nghiệm sau khi chạy lại
+### 4. Kiểm chứng cả hai thí nghiệm (không cần training)
 
 ```bash
-python scripts/check_results.py --imagenet runs/imagenetv2 --pet runs/pet-comparison-seed42
+python scripts/check_results.py --imagenet results/imagenetv2 --pet results/random-erasing/seed42
 ```
 
-Lệnh trên yêu cầu cả hai thư mục chứa `predictions.csv` và các tệp kết quả tương ứng. Kết quả ImageNetV2 đã công bố trong repo gồm metrics, ví dụ, cấu hình và log, nhưng chưa có toàn bộ `predictions.csv`; do đó không thể tính lại độc lập từ từng dự đoán của lượt chạy gốc. Có thể dùng bước 1 để kiểm chứng riêng Pet hoặc chạy lại ImageNetV2 vào thư mục mới nếu cần.
+Repo đã có đầy đủ [dự đoán ImageNetV2](results/imagenetv2/predictions.csv) và dự đoán của lượt so sánh Pet. Lệnh trên đã chạy thành công, xác nhận 6.096/10.000 dự đoán ImageNetV2 đúng (60,96%), các chỉ số Pet và số mẫu từng split. Xem [kết quả kiểm chứng tổng hợp](results/verification.json). Đây là kiểm chứng từ các dự đoán đã lưu, không phải chạy lại inference. Nếu thực hiện lượt chạy mới, truyền đường dẫn đầu ra mới tương ứng thay cho hai thư mục `results/`.
 
 ## Tài liệu và khả năng tái lập
 
@@ -105,11 +105,19 @@ Lệnh trên yêu cầu cả hai thư mục chứa `predictions.csv` và các t�
 
 [Download fine-tuned model checkpoints (Google Drive)](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv?usp=sharing)
 
-Thư mục Google Drive dùng để bàn giao trọng số mô hình đã fine-tune. Khi tải checkpoint, đối chiếu với cấu hình của đúng lượt chạy và kiểm tra SHA-256 nếu có mã hash tham chiếu. Checkpoint của baseline chạy riêng không được dùng thay cho baseline của lượt so sánh Random Erasing `seed42`.
+Cả ba checkpoint fine-tune đã được bàn giao trên Google Drive; quyền chia sẻ qua liên kết và SHA-256 đã được đối chiếu. Giữ đúng checkpoint theo từng lượt chạy:
+
+| Đường dẫn tương đối trên Drive | SHA-256 |
+|---|---|
+| `pet-baseline/baseline.pt` | `9a36562c2a041a9423f663cf2306b6d8c755b7f500f8a3bac21403c068f15011` |
+| `random-erasing/seed42/baseline/baseline.pt` | `6f282237a3e90e705cd742bcd7aa058c80284a490bc2805349e2c6827056539f` |
+| `random-erasing/seed42/improved/random_erasing.pt` | `2d89facc40692ada7f43c7022d6434fcb178baa322ab55f2a96a4b2216cc3db1` |
+
+Trên PowerShell, dùng `Get-FileHash <đường-dẫn-file> -Algorithm SHA256` để đối chiếu sau khi tải. Checkpoint của baseline chạy riêng không được dùng thay cho baseline của lượt so sánh Random Erasing `seed42`.
 
 - [Cấu hình baseline chạy riêng](results/pet-baseline/config.json) · [SHA-256 checkpoint](results/pet-baseline/checkpoint.sha256).
 - [Cấu hình lượt so sánh Random Erasing seed42](results/random-erasing/seed42/config.json).
 
-Checkpoint có thể hỗ trợ suy luận và đánh giá lại mô hình tương ứng mà không cần huấn luyện lại. Để kiểm chứng các chỉ số đã lưu của Random Erasing, chỉ cần thực hiện bước 1 ở trên; không cần tải checkpoint hoặc dataset.
+Checkpoint có thể hỗ trợ suy luận và đánh giá lại mô hình tương ứng mà không cần huấn luyện lại. Để kiểm chứng các chỉ số đã lưu, thực hiện bước 4 ở trên; không cần tải checkpoint hoặc dataset.
 
 Các checkpoint và dataset lớn không cần đưa trực tiếp vào Git. Không ghi đè kết quả đã công bố bằng lượt chạy mới; ghi lại cấu hình và môi trường riêng vì kết quả có thể khác giữa các phiên bản thư viện hoặc thiết bị.

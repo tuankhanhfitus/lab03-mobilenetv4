@@ -17,8 +17,13 @@
 
 - [x] Có kết quả đánh giá tương đương, đánh giá trên dataset mới và bảng so sánh baseline với Random Erasing.
 - [x] Có phân tích lỗi và bằng chứng kiểm chứng cho lượt so sánh Pet.
-- [ ] Xác nhận PDF trên GitHub là bản IEEE cuối cùng đã đồng bộ nội dung.
+- [x] Đã kiểm chứng dự đoán ImageNetV2 và lượt so sánh Pet bằng `check_results.py`.
+- [x] Đã bàn giao ba checkpoint fine-tune và đối chiếu SHA-256.
+- [ ] Đối chiếu PDF trên GitHub với bản đã nộp Moodle; giữ nguyên báo cáo đã nộp.
 - [ ] Xem lại video, xác nhận không quá 30 phút và có trình bày đóng góp, triển khai, so sánh và phân tích.
-- [ ] Một đại diện nộp ZIP theo Group-ID, gồm báo cáo PDF, video, source hoặc link GitHub kèm hướng dẫn chạy; kiểm tra quyền truy cập các đường dẫn.
+- [x] Báo cáo PDF đã được nộp trước khi hoàn tất kiểm chứng bổ sung.
+- [ ] Xác nhận bài nộp ZIP trên Moodle và quyền truy cập các đường dẫn.
 
-Lưu ý: ImageNetV2 có bảng metrics, ví dụ và log; chưa có dự đoán từng ảnh của lượt gốc để tính lại độc lập. Đây là giới hạn kiểm chứng của artifact hiện tại.
+Bằng chứng: [kiểm chứng tổng hợp](../results/verification.json), [dự đoán ImageNetV2](../results/imagenetv2/predictions.csv) và [checkpoint](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv). Kiểm chứng từ dự đoán đã lưu không thay thế việc chạy lại inference.
+
+Báo cáo PDF được giữ nguyên theo phiên bản đã nộp. Các tài liệu Markdown phản ánh trạng thái kiểm chứng bổ sung mới nhất; số liệu nghiên cứu không thay đổi.
