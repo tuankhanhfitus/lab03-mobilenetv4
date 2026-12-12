@@ -4,13 +4,16 @@ Nhóm 09 · HCMUS. Option 2: Model Improvement. Câu hỏi nghiên cứu chính:
 
 [Paper ECCV 2024](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/5647_ECCV_2024_paper.php) · [Báo cáo IEEE cập nhật](reports/ieee/Lab03_MobileNetV4_IEEE.pdf) · [Hướng dẫn demo](docs/demo_resolution.md)
 
-## Thành viên
+## Thành viên và tỷ lệ đóng góp
 
-| Thành viên | MSSV | Vai trò |
-|---|---|---|
-| Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng |
-| Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet |
-| Nguyễn Tuấn Khanh | 24127415 | Resize-only, fine-tuning theo resolution, benchmark, kiểm chứng và phân tích trade-off |
+| Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp (đề xuất) |
+|---|---|---|---:|
+| Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng | 1/3 (≈ 33,33%) |
+| Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet | 1/3 (≈ 33,33%) |
+| Nguyễn Tuấn Khanh | 24127415 | Resize-only, fine-tuning theo resolution, benchmark, kiểm chứng và phân tích trade-off | 1/3 (≈ 33,33%) |
+| **Tổng cộng** | | | **100%** |
+
+Tỷ lệ trên là đề xuất dựa trên phạm vi công việc của hướng nghiên cứu cập nhật, cần được các thành viên thống nhất trước khi nộp chính thức. Đây không phải số liệu đo thời gian làm việc hay tỷ lệ tính từ số commit.
 
 ## Kết quả
 
@@ -74,5 +77,14 @@ Giai đoạn 2 mặc định đối chiếu `results/resolution/seed42-cpu/confi
 ## Tài liệu và checkpoint
 
 - [Phân tích paper](docs/paper-notes.md), [baseline](docs/baseline.md), [resize-only](docs/resolution.md), [fine-tuning](docs/low_resolution.md), [kết quả và đóng góp](reports/low_resolution.md).
-- [Checkpoint cũ](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv). Cần chủ repo upload ba checkpoint fine-tuning mới và bổ sung link công khai sau khi kiểm tra truy cập. Hash mới nằm trong `results/low-resolution/seed42-cpu/config.json`.
+- [Checkpoint cũ (Baseline và Random Erasing)](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv).
+- [Checkpoint Fine-tuning — Low-Resolution-Finetuning-Seed42](https://drive.google.com/drive/folders/1CiYZ080-kVPGt2QQPIQJTnst7gpqf4C8) (quyền Người xem cho bất kỳ ai có liên kết).
+
+| Checkpoint | Vai trò | Tải xuống |
+|---|---|---|
+| `finetuned_224.pt` | Đối chứng fine-tuning 224 × 224 | [Google Drive](https://drive.google.com/file/d/1YAf-ocoydX0fUlD4VS89DFGFOeAYp_9k/view) |
+| `finetuned_192.pt` | Fine-tuning 192 × 192 | [Google Drive](https://drive.google.com/file/d/1BsbG8OQupMAgTg0Dv18rTHIF3di4IheJ/view) |
+| `finetuned_160.pt` | Fine-tuning 160 × 160 | [Google Drive](https://drive.google.com/file/d/13TTFAIHXhR1Df94Svwltnicp2NnD9UmC/view) |
+
+Lưu các checkpoint tại `results/low-resolution/seed42-cpu/` nếu cần kiểm chứng hoặc suy luận lại. Đối chiếu SHA-256 sau khi tải với `results/low-resolution/seed42-cpu/config.json`. Ba file đã được xác nhận có trên Drive; chưa kiểm chứng lại nội dung tải xuống bằng SHA-256.
 - Không commit `.pt`, dataset, `.venv`. Video cũ là Random Erasing; quay video mới theo `docs/demo_resolution.md` trước khi nộp.
