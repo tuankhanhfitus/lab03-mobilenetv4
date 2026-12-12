@@ -8,6 +8,7 @@ from torch import nn
 MAX_SAMPLES = 128
 WARMUP_STEPS = 5
 REPEATS = 3
+MAC_SCOPE = "Conv2d and Linear multiply-accumulates, excluding bias, normalization, activation and pooling"
 
 
 def protocol(test_size, batch_size):
@@ -24,7 +25,7 @@ def protocol(test_size, batch_size):
         "repeats": REPEATS,
         "sample_selection": "evenly spaced indices in the evaluated test subset",
         "timing_scope": "model forward on preprocessed tensors resident on the device",
-        "mac_scope": "Conv2d and Linear multiply-accumulates, excluding bias, normalization, activation and pooling",
+        "mac_scope": MAC_SCOPE,
     }
 
 

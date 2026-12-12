@@ -1,0 +1,2 @@
+input_size,samples,correct,accuracy,macro_f1,parameters,macs_per_image,latency_ms_per_image,latency_p95_ms,throughput_images_per_sec
+224,3669,2943,0.8021259198691741,0.7996907758833056,2540421,184772928,17.663465,21.22919,56.61403354324873

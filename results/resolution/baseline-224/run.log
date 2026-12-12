@@ -1,0 +1,4 @@
+Benchmarking [224] px on CPU with 4 threads
+Checking baseline on 3669 clean test images at 224 px
+224 px clean: 2943/3669, Top-1 80.2126%, Macro-F1 79.9691%, 0 changed predictions
+224 px: 2,540,421 params, 184,772,928 MACs, mean 17.66 ms, P95 21.23 ms, 56.61 images/s

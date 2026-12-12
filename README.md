@@ -14,6 +14,10 @@ Nhóm đánh giá MobileNetV4-Conv-Small theo giao thức đối chiếu với p
 | **Lê Văn Quốc Khánh** | 24127418 | Dựng pipeline, đánh giá checkpoint theo giao thức đối chiếu, chuẩn bị split Oxford-IIIT Pet và baseline | [docs/baseline.md](docs/baseline.md) ghi kết quả, cấu hình, split, checkpoint và log. |
 | **Nguyễn Tuấn Khanh** | 24127415 | Thêm Random Erasing, so sánh hai mô hình trên ảnh gốc và ảnh bị che, phân tích lỗi và tổng hợp video | [scripts/run_random_erasing.py](scripts/run_random_erasing.py), [docs/random-erasing.md](docs/random-erasing.md) và [báo cáo kết quả](reports/random-erasing.md). |
 
+## Tối ưu độ phân giải đầu vào
+
+Hướng thực nghiệm mới dùng cùng baseline 37 lớp của lượt `seed42` để đo chi phí suy luận theo kích thước ảnh. Khánh Lê bàn giao công cụ benchmark CPU và mốc 224 px đã chấm lại trên Oxford-IIIT Pet. [Cách chạy và checkpoint bàn giao](docs/resolution-benchmark.md) · [Kết quả baseline 224 px](results/resolution/baseline-224/metrics.csv)
+
 ## Kết quả thực nghiệm
 
 **ImageNetV2 MatchedFrequency:** MobileNetV4-Conv-Small đạt Top-1 **60,96% (6.096/10.000)**. Đây là đánh giá tương đương với checkpoint công khai, không phải tái lập chính xác kết quả 73,8% trên ImageNet-1K của paper vì hai tập dữ liệu khác nhau.
@@ -40,6 +44,7 @@ lab03-mobilenetv4/
 ├── scripts/
 │   ├── eval_imagenet.py      # Đánh giá checkpoint có 1.000 lớp
 │   ├── run_random_erasing.py # Baseline và Random Erasing, chung pipeline Pet
+│   ├── benchmark_inference.py # Đo forward CPU batch 1 theo độ phân giải
 │   ├── check_results.py      # Tính lại chỉ số từ dự đoán và kiểm tra split
 │   └── lab_utils.py          # Nạp checkpoint và tiện ích dùng chung
 ├── docs/                     # Ghi chú của từng thành viên

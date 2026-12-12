@@ -1,0 +1,106 @@
+{
+  "checkpoint_sha256": "6f282237a3e90e705cd742bcd7aa058c80284a490bc2805349e2c6827056539f",
+  "checkpoint_reference": "results/random-erasing/seed42",
+  "dataset": "Oxford-IIIT Pet",
+  "classes": [
+    "Abyssinian",
+    "American Bulldog",
+    "American Pit Bull Terrier",
+    "Basset Hound",
+    "Beagle",
+    "Bengal",
+    "Birman",
+    "Bombay",
+    "Boxer",
+    "British Shorthair",
+    "Chihuahua",
+    "Egyptian Mau",
+    "English Cocker Spaniel",
+    "English Setter",
+    "German Shorthaired",
+    "Great Pyrenees",
+    "Havanese",
+    "Japanese Chin",
+    "Keeshond",
+    "Leonberger",
+    "Maine Coon",
+    "Miniature Pinscher",
+    "Newfoundland",
+    "Persian",
+    "Pomeranian",
+    "Pug",
+    "Ragdoll",
+    "Russian Blue",
+    "Saint Bernard",
+    "Samoyed",
+    "Scottish Terrier",
+    "Shiba Inu",
+    "Siamese",
+    "Sphynx",
+    "Staffordshire Bull Terrier",
+    "Wheaten Terrier",
+    "Yorkshire Terrier"
+  ],
+  "split_seed": 42,
+  "split_manifest": "results/random-erasing/seed42/split.csv",
+  "environment": {
+    "model": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "weights_repository": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
+    "weights_revision": "331fb803779522b685cf942e15f914fb6741c1eb",
+    "weights_sha256": "7a7102ec18f62bbfb555b6fe829bbb5af749516b84174926c29ffdfdfc03aec4",
+    "preprocessing": {
+      "input_size": [
+        3,
+        224,
+        224
+      ],
+      "interpolation": "bicubic",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "crop_pct": 0.875,
+      "crop_mode": "center"
+    },
+    "python_version": "3.13.3",
+    "torch_version": "2.8.0+cpu",
+    "torchvision_version": "0.23.0+cpu",
+    "timm_version": "1.0.32",
+    "device": "cpu",
+    "hardware": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "threads": 4,
+    "platform": "win32",
+    "os": "Windows-11-10.0.26300-SP0",
+    "interop_threads": 1
+  },
+  "benchmark": {
+    "dtype": "float32",
+    "batch_size": 1,
+    "input": "fixed random RGB tensor per size, seed 42",
+    "memory_format": "channels_last",
+    "warmup_per_size_per_round": 20,
+    "iterations_per_size_per_round": 100,
+    "rounds": 3,
+    "round_order": [
+      [
+        224
+      ],
+      [
+        224
+      ],
+      [
+        224
+      ]
+    ],
+    "timing_scope": "model forward only on CPU",
+    "clock": "time.perf_counter_ns",
+    "mac_scope": "Conv2d and Linear multiply-accumulates, excluding bias, normalization, activation and pooling",
+    "p95": "inclusive linear-interpolated percentile"
+  }
+}

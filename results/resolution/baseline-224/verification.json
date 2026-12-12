@@ -1,0 +1,11 @@
+{
+  "split_sizes": {
+    "train": 2944,
+    "validation": 736,
+    "test": 3669
+  },
+  "matches_archived_split_and_label_order": true,
+  "predictions_compared": 3669,
+  "different_predictions": 0,
+  "quality_eval_batch_size": 32
+}
