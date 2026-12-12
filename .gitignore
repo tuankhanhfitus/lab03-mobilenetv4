@@ -32,3 +32,16 @@ checkpoints/
 # Operating system
 .DS_Store
 Thumbs.db
+# Temporary patch files
+/Lab03_*_Patch.zip
+/Lab03_*_Final_Patch.zip
+/Lab03_Overleaf*.zip
+/PATCH_README.md
+/LOWRES_PATCH_README.md
+/APPLY_PATCH.md
+
+# LaTeX temporary files
+reports/**/*.log
+reports/**/*.toc
+reports/**/*.bbl
+reports/**/*.blg
