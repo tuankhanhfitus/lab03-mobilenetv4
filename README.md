@@ -6,7 +6,7 @@ Nhóm 09 · HCMUS. Option 2: Model Improvement. Câu hỏi nghiên cứu chính:
 
 ## Thành viên và tỷ lệ đóng góp
 
-| Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp (đề xuất) |
+| Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp |
 |---|---|---|---:|
 | Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng | 33,33% |
 | Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet | 33,33% |
