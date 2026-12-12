@@ -78,8 +78,7 @@ Giai đoạn 2 mặc định đối chiếu `results/resolution/seed42-cpu/confi
 
 - [Phân tích paper](docs/paper-notes.md), [baseline](docs/baseline.md), [resize-only](docs/resolution.md), [fine-tuning](docs/low_resolution.md), [kết quả và đóng góp](reports/low_resolution.md).
 - [Checkpoint cũ (Baseline và Random Erasing)](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv).
-- [Checkpoint Fine-tuning — Low-Resolution-Finetuning-Seed42](https://drive.google.com/drive/folders/1CiYZ080-kVPGt2QQPIQJTnst7gpqf4C8) (quyền Người xem cho bất kỳ ai có liên kết).
-
+- [Checkpoint Fine-tuning — Low-Resolution-Finetuning-Seed42](https://drive.google.com/drive/folders/1CiYZ080-kVPGt2QQPIQJTnst7gpqf4C8).
 | Checkpoint | Vai trò | Tải xuống |
 |---|---|---|
 | `finetuned_224.pt` | Đối chứng fine-tuning 224 × 224 | [Google Drive](https://drive.google.com/file/d/1YAf-ocoydX0fUlD4VS89DFGFOeAYp_9k/view) |
