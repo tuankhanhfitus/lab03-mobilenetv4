@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "metric_rows": 12,
+  "prediction_rows": 26430,
+  "timing_rows": 1800,
+  "checkpoint_checks": {
+    "224": "match",
+    "192": "match",
+    "160": "match"
+  },
+  "scope": "Saved predictions and timings only; no model inference or training rerun. Parameters/MACs not independently profiled.",
+  "rows": [
+    {
+      "variant": "resize",
+      "split": "val",
+      "size": 224,
+      "images": 736,
+      "correct": 627
+    },
+    {
+      "variant": "resize",
+      "split": "val",
+      "size": 192,
+      "images": 736,
+      "correct": 604
+    },
+    {
+      "variant": "resize",
+      "split": "val",
+      "size": 160,
+      "images": 736,
+      "correct": 574
+    },
+    {
+      "variant": "finetune",
+      "split": "val",
+      "size": 224,
+      "images": 736,
+      "correct": 659
+    },
+    {
+      "variant": "finetune",
+      "split": "val",
+      "size": 192,
+      "images": 736,
+      "correct": 648
+    },
+    {
+      "variant": "finetune",
+      "split": "val",
+      "size": 160,
+      "images": 736,
+      "correct": 633
+    },
+    {
+      "variant": "resize",
+      "split": "test",
+      "size": 224,
+      "images": 3669,
+      "correct": 2943
+    },
+    {
+      "variant": "resize",
+      "split": "test",
+      "size": 192,
+      "images": 3669,
+      "correct": 2864
+    },
+    {
+      "variant": "resize",
+      "split": "test",
+      "size": 160,
+      "images": 3669,
+      "correct": 2716
+    },
+    {
+      "variant": "finetune",
+      "split": "test",
+      "size": 224,
+      "images": 3669,
+      "correct": 3142
+    },
+    {
+      "variant": "finetune",
+      "split": "test",
+      "size": 192,
+      "images": 3669,
+      "correct": 3142
+    },
+    {
+      "variant": "finetune",
+      "split": "test",
+      "size": 160,
+      "images": 3669,
+      "correct": 3040
+    }
+  ]
+}

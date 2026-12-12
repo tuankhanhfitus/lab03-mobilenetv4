@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "metric_rows": 8,
+  "prediction_rows": 17620,
+  "timing_rows": 1200,
+  "checkpoint_checks": {},
+  "scope": "Saved predictions and timings only; no model inference or training rerun. Parameters/MACs not independently profiled.",
+  "rows": [
+    {
+      "variant": "resize",
+      "split": "val",
+      "size": 224,
+      "images": 736,
+      "correct": 627
+    },
+    {
+      "variant": "resize",
+      "split": "val",
+      "size": 192,
+      "images": 736,
+      "correct": 604
+    },
+    {
+      "variant": "resize",
+      "split": "val",
+      "size": 160,
+      "images": 736,
+      "correct": 574
+    },
+    {
+      "variant": "resize",
+      "split": "val",
+      "size": 128,
+      "images": 736,
+      "correct": 490
+    },
+    {
+      "variant": "resize",
+      "split": "test",
+      "size": 224,
+      "images": 3669,
+      "correct": 2943
+    },
+    {
+      "variant": "resize",
+      "split": "test",
+      "size": 192,
+      "images": 3669,
+      "correct": 2864
+    },
+    {
+      "variant": "resize",
+      "split": "test",
+      "size": 160,
+      "images": 3669,
+      "correct": 2716
+    },
+    {
+      "variant": "resize",
+      "split": "test",
+      "size": 128,
+      "images": 3669,
+      "correct": 2322
+    }
+  ]
+}

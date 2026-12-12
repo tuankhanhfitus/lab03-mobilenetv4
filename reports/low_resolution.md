@@ -1,7 +1,17 @@
-# Báo cáo M3 — Fine-tuning ở độ phân giải thấp
+# Nguyễn Tuấn Khanh — Results and Discussion
 
-Trạng thái: chưa chạy thực nghiệm giai đoạn 2. Không có số liệu giả.
+Hai thí nghiệm đã hoàn tất. Giai đoạn 1 giữ checkpoint cố định, đánh giá 224/192/160/128; giai đoạn 2 fine-tune độc lập 224/192/160 từ cùng checkpoint với 5 epoch mỗi nhánh. Không dùng Random Erasing ở giai đoạn 2. Test không dùng chọn checkpoint hoặc resolution.
 
-Kết quả giai đoạn 1 (Test): 224: 80.21%, 7.845 ms; 192: 78.06%, 6.678 ms; 160: 74.03%, 5.714 ms; 128: 63.29%, 4.879 ms. Không có cấu hình thấp hơn đạt tiêu chí validation đã đặt.
+- [Giai đoạn 1: bảng đầy đủ](../results/resolution/seed42-cpu/report.md)
+- [Giai đoạn 2: bảng đầy đủ](../results/low-resolution/seed42-cpu/report.md)
+- [Kiểm chứng giai đoạn 1](../results/resolution/seed42-cpu/verification.json), [giai đoạn 2](../results/low-resolution/seed42-cpu/verification.json)
 
-Sau full run, dùng report.md và metrics.csv mới để so sánh resize với fine-tune cùng kích thước, và fine-tune 192/160 với fine-tune 224. Báo cáo cả accuracy, macro-F1, MACs, parameters, latency trung bình/P95, throughput. Nêu độ phân giải được chọn trước test, mức giảm latency và accuracy; nếu không đạt tiêu chí, ghi rõ. Không khẳng định cải tiến trên điện thoại.
+| FT size | Test correct | Test Accuracy (%) | Val Accuracy (%) | Latency (ms) | MACs (M) | Images/s |
+|---:|---:|---:|---:|---:|---:|---:|
+|224|3142|85.64|89.54|8.288|184.773|120.65|
+|192|3142|85.64|88.04|6.921|136.090|144.49|
+|160|3040|82.86|86.01|6.119|94.897|163.41|
+
+FT192 vs FT224: latency giảm 16.50%, MACs giảm 26.35%, throughput tăng 19.76%, test accuracy cùng số ảnh đúng, Macro-F1 85.44% vs 85.43%. Validation giảm 1.49 pp; không đạt ngưỡng latency >=20%. FT160 giảm latency 26.17%, nhưng validation giảm 3.53 pp. Quy tắc lựa chọn giữ 224. Số tham số 2,540,421 không đổi.
+
+Cả 20 hàng metric được tính lại từ predictions/timings; các checkpoint FT trong ZIP người dùng cung cấp khớp hash. Không đo lại forward, MACs và parameter counts không được profile độc lập. Tất cả phép so sánh latency lấy từ cùng lượt đo tương ứng. Một seed và CPU, timing chỉ forward, không suy rộng tới điện thoại. Không điều chỉnh ngưỡng sau khi xem test. Cải thiện 192 là trade-off quan sát, không phải chứng minh tương đương thống kê.

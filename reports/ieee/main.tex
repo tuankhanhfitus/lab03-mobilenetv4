@@ -1,0 +1,58 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\newfontfamily\memberfont{DejaVu Serif}
+\usepackage{amsmath,amssymb,url,graphicx,booktabs}
+
+\begin{document}
+\title{Input Resolution Adaptation for Efficient Pet Breed\\Classification with MobileNetV4-Conv-Small}
+\author{\IEEEauthorblockN{\memberfont\begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{}}
+Nguyễn Tuấn Khanh & Lê Văn Quốc Khánh & Dương Châu Phát\\
+{\small 24127415} & {\small 24127418} & {\small 24127480}
+\end{tabular}}
+\IEEEauthorblockA{Group 9, Faculty of Information Technology\\
+VNUHCM University of Science, Ho Chi Minh City, Vietnam}}
+\maketitle
+\begin{abstract}
+We study the accuracy--latency trade-off of MobileNetV4-Conv-Small on Oxford-IIIT Pet. Reducing resolution without retraining lowers computation but degrades classification quality. Starting from the same 37-class baseline, we fine-tune at 224, 192 and 160 pixels under matched training budgets. The 192-pixel branch matches the 224-pixel control's test accuracy (85.64\%) while reducing measured CPU forward latency by 16.50\% and counted MACs by 26.35\%. The 160-pixel branch reduces latency by 26.17\% but loses 2.78 test accuracy points. Neither lower-resolution branch meets both pre-specified validation and latency thresholds; the rule retains 224 pixels. Results are bounded to a single seed and CPU setup. A separate ImageNetV2 reference evaluation and supplementary Random Erasing experiment are retained.
+\end{abstract}
+\begin{IEEEkeywords}MobileNetV4, input resolution, fine-tuning, latency, image classification\end{IEEEkeywords}
+\input{sections/phat-theory}
+\input{sections/khanh-experimental-setup}
+\section{Results and Discussion}
+\subsection{Resize-only sweep}
+\begin{table}[ht]\centering\caption{First sweep: clean test accuracy and CPU forward timing.}\small
+\begin{tabular}{rrrrr}\toprule Size & Acc. (\%) & F1 (\%) & MACs (M) & ms\\\midrule
+224&80.21&79.97&184.77&7.845\\192&78.06&77.76&136.09&6.678\\160&74.03&73.56&94.90&5.714\\128&63.29&62.69&61.19&4.879\\\bottomrule\end{tabular}\end{table}
+Reducing input resolution decreases the measured arithmetic cost and mean latency. At 160 pixels the first sweep reduces latency by 27.17\% but loses 6.19 test accuracy points. The validation drops at 192, 160 and 128 pixels are 3.13, 7.20 and 18.61 points, respectively. No smaller input meets the pre-specified joint rule. This motivates adaptation rather than a claim that resizing alone preserves quality.
+\subsection{Matched-budget adaptation}
+\begin{table}[ht]\centering\caption{Second run: resize-only versus fine-tuning (FT), clean test.}\label{tab:adapt}\small
+\begin{tabular}{lrrrrr}\toprule Mode & Size & Acc. (\%) & F1 (\%) & ms & img/s\\\midrule
+Resize&224&80.21&79.97&8.220&121.66\\Resize&192&78.06&77.76&7.125&140.36\\Resize&160&74.03&73.56&6.128&163.18\\FT&224&85.64&85.43&8.288&120.65\\FT&192&85.64&85.44&6.921&144.49\\FT&160&82.86&82.55&6.119&163.41\\\bottomrule\end{tabular}\end{table}
+\begin{table}[ht]\centering\caption{Fine-tuned branches: validation and complexity.}\small
+\begin{tabular}{rrrrr}\toprule Size & Val. Acc. (\%) & MACs (M) & P95 (ms) & Epoch\\\midrule
+224&89.54&184.77&9.810&5\\192&88.04&136.09&7.958&5\\160&86.01&94.90&7.307&4\\\bottomrule\end{tabular}
+\end{table}
+\begin{figure}[ht]\centering\includegraphics[width=\columnwidth]{accuracy_latency.png}\caption{Accuracy--latency trade-off in the adaptation run (saved experiment plot).}\end{figure}
+Epochs in Table IV are selected by validation accuracy. The 192-pixel model and 224-pixel control each classify 3,142 of 3,669 test images correctly. Their validation accuracy differs by 1.49 percentage points. The measured mean latency decreases from 8.288 to 6.921 ms (16.50\%), MACs from 184.77 to 136.09 M (26.35\%), and throughput increases by 19.76\%. All branches contain 2,540,421 parameters. The 160-pixel branch obtains 3,040 correct predictions with latency 6.119 ms (26.17\% lower) and 94.90 M MACs (48.64\% lower). Its validation accuracy loss is 3.53 points. Thus 192 fails the 20\% latency criterion and 160 fails the 2-point validation criterion. The rule retains 224; the 192 result is a useful observed trade-off, not a selected deployment configuration. No threshold was revised after testing.
+\subsection{Supplementary robustness experiment}
+The original paired Random Erasing experiment at 224 pixels improved masked test accuracy from 59.77\% to 64.40\% and macro-F1 from 59.44\% to 64.16\%, while clean accuracy fell from 80.21\% to 79.01\%. The 25\% synthetic mask and single seed limit the claim. This experiment is distinct from resolution adaptation; no speed improvement is attributed to erasing.
+\subsection{Limitations}
+The results use one seed, one downstream dataset and one CPU environment. Forward-only timing on a synthetic input is not end-to-end or mobile-device latency. MAC counts exclude non-convolution and non-linear operators, so they are not full operation counts. Saved predictions and timings can be recomputed but are not independent inference reruns. Further work should repeat seeds, measure on target devices and investigate additional resolution values or quantization with a fresh validation protocol. Equal test accuracy does not imply identical predictions or statistical equivalence.
+\section{Conclusion}
+Lower input resolution and matched-budget adaptation reduce arithmetic work and measured CPU latency. The 192-pixel branch maintains observed test accuracy while saving 16.50\% mean latency and 26.35\% counted MACs. Nevertheless, the pre-specified joint criterion is not met, so the validation-based recommendation remains 224 pixels. This bounded result directly addresses the accuracy--efficiency objective of MobileNetV4 without claiming a new architecture or verified mobile speedup.
+\begin{thebibliography}{00}
+\bibitem{mnv4} D. Qin et al., ``MobileNetV4: Universal Models for the Mobile Ecosystem,'' in \emph{ECCV}, 2024, doi: 10.1007/978-3-031-73661-2\_5.
+\bibitem{core} ICORE Conference Portal, ``European Conference on Computer Vision,'' CORE2023 / ICORE2026, rank A*. [Online]. Available: \url{https://portal.core.edu.au/conf-ranks/479/}. Accessed: Dec. 11, 2026.
+\bibitem{pet} O. M. Parkhi, A. Vedaldi, A. Zisserman, and C. V. Jawahar, ``Cats and Dogs,'' in \emph{CVPR}, 2012.
+\bibitem{imagenetv2} B. Recht, R. Roelofs, L. Schmidt, and V. Shankar, ``Do ImageNet Classifiers Generalize to ImageNet?'' in \emph{ICML}, 2019.
+\bibitem{mnv1} A. G. Howard et al., ``MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications,'' arXiv:1704.04861, 2017.
+\bibitem{mnv2} M. Sandler et al., ``MobileNetV2: Inverted Residuals and Linear Bottlenecks,'' in \emph{CVPR}, 2018.
+\bibitem{mnv3} A. Howard et al., ``Searching for MobileNetV3,'' in \emph{ICCV}, 2019.
+\bibitem{convnext} Z. Liu et al., ``A ConvNet for the 2020s,'' in \emph{CVPR}, 2022.
+\bibitem{erasing} Z. Zhong, L. Zheng, G. Kang, S. Li, and Y. Yang, ``Random Erasing Data Augmentation,'' in \emph{AAAI}, vol. 34, no. 07, pp. 13001--13008, 2020.
+\bibitem{timmcode} R. Wightman et al., ``PyTorch Image Models,'' v1.0.32, \path{timm/models/_efficientnet_blocks.py}. [Online]. Available: \url{https://github.com/huggingface/pytorch-image-models/blob/v1.0.32/timm/models/_efficientnet_blocks.py}
+\bibitem{timm} R. Wightman et al., ``PyTorch Image Models (timm),'' MobileNetV4 checkpoint, revision 331fb803779522b685cf942e15f914fb6741c1eb. [Online]. Available: \url{https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k}
+\bibitem{repo} Group 9, ``Lab 03: MobileNetV4,'' experimental artifacts and verification script. [Online]. Available: \url{https://github.com/tuankhanhfitus/lab03-mobilenetv4}
+\end{thebibliography}
+\end{document}
