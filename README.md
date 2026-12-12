@@ -8,9 +8,9 @@ Nhóm 09 · HCMUS. Option 2: Model Improvement. Câu hỏi nghiên cứu chính:
 
 | Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp (đề xuất) |
 |---|---|---|---:|
-| Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng | 1/3 (≈ 33,33%) |
-| Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet | 1/3 (≈ 33,33%) |
-| Nguyễn Tuấn Khanh | 24127415 | Resize-only, fine-tuning theo resolution, benchmark, kiểm chứng và phân tích trade-off | 1/3 (≈ 33,33%) |
+| Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng | 33,33% |
+| Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet | 33,33% |
+| Nguyễn Tuấn Khanh | 24127415 | Resize-only, fine-tuning theo resolution, benchmark, kiểm chứng và phân tích trade-off | 33,33% |
 | **Tổng cộng** | | | **100%** |
 
 Tỷ lệ trên là đề xuất dựa trên phạm vi công việc của hướng nghiên cứu cập nhật, cần được các thành viên thống nhất trước khi nộp chính thức. Đây không phải số liệu đo thời gian làm việc hay tỷ lệ tính từ số commit.
@@ -78,8 +78,8 @@ Giai đoạn 2 mặc định đối chiếu `results/resolution/seed42-cpu/confi
 
 - [Phân tích paper](docs/paper-notes.md), [baseline](docs/baseline.md), [resize-only](docs/resolution.md), [fine-tuning](docs/low_resolution.md), [kết quả và đóng góp](reports/low_resolution.md).
 - [Checkpoint cũ (Baseline và Random Erasing)](https://drive.google.com/drive/folders/1rKfIGe59WNMX_9EmM_8iMgBHr-yXoISv).
-- [Checkpoint Fine-tuning — Low-Resolution-Finetuning-Seed42](https://drive.google.com/drive/folders/1CiYZ080-kVPGt2QQPIQJTnst7gpqf4C8) (quyền Người xem cho bất kỳ ai có liên kết).
-
+- [Checkpoint Fine-tuning — Low-Resolution-Finetuning-Seed42](https://drive.google.com/drive/folders/1CiYZ080-kVPGt2QQPIQJTnst7gpqf4C8).
+  
 | Checkpoint | Vai trò | Tải xuống |
 |---|---|---|
 | `finetuned_224.pt` | Đối chứng fine-tuning 224 × 224 | [Google Drive](https://drive.google.com/file/d/1YAf-ocoydX0fUlD4VS89DFGFOeAYp_9k/view) |
