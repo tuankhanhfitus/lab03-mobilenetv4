@@ -7451,5 +7451,75 @@
     3666,
     3667,
     3668
-  ]
+  ],
+  "inference_benchmark": {
+    "latency_batch_size": 1,
+    "latency_samples_per_repeat": 128,
+    "throughput_batch_size": 32,
+    "throughput_samples_per_repeat": 128,
+    "warmup_forwards": 5,
+    "repeats": 3,
+    "sample_selection": "evenly spaced indices in the evaluated test subset",
+    "timing_scope": "model forward on preprocessed tensors resident on the device",
+    "mac_scope": "Conv2d and Linear multiply-accumulates, excluding bias, normalization, activation and pooling",
+    "environment": {
+      "model": "mobilenetv4_conv_small.e2400_r224_in1k",
+      "weights_repository": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
+      "weights_revision": "331fb803779522b685cf942e15f914fb6741c1eb",
+      "weights_sha256": "7a7102ec18f62bbfb555b6fe829bbb5af749516b84174926c29ffdfdfc03aec4",
+      "preprocessing": {
+        "input_size": [
+          3,
+          224,
+          224
+        ],
+        "interpolation": "bicubic",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "crop_pct": 0.875,
+        "crop_mode": "center"
+      },
+      "python_version": "3.13.3",
+      "torch_version": "2.8.0+cpu",
+      "torchvision_version": "0.23.0+cpu",
+      "timm_version": "1.0.32",
+      "device": "cpu",
+      "hardware": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+      "threads": 4,
+      "platform": "win32",
+      "processor_name": "AMD Ryzen 7 PRO 4750U with Radeon Graphics"
+    },
+    "dtype": "torch.float32",
+    "measurement_order": [
+      [
+        "baseline",
+        "clean"
+      ],
+      [
+        "random_erasing",
+        "clean"
+      ],
+      [
+        "random_erasing",
+        "masked"
+      ],
+      [
+        "baseline",
+        "masked"
+      ]
+    ],
+    "checkpoint_sha256": {
+      "baseline": "6f282237a3e90e705cd742bcd7aa058c80284a490bc2805349e2c6827056539f",
+      "random_erasing": "2d89facc40692ada7f43c7022d6434fcb178baa322ab55f2a96a4b2216cc3db1"
+    },
+    "reevaluation_matches_archived_predictions": true
+  }
 }

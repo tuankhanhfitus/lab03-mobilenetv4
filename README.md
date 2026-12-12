@@ -73,6 +73,8 @@ python scripts/run_random_erasing.py --data data/pet --output runs/pet-compariso
 
 Lệnh `--smoke` chỉ dùng kiểm tra pipeline trên tập con đủ 37 lớp, không dùng làm kết quả báo cáo. Để huấn luyện riêng baseline, chọn `--variant baseline` và thư mục đầu ra khác. Cả hai mô hình trong lượt chạy cặp sử dụng cùng trọng số khởi tạo, split và giao thức đánh giá.
 
+`metrics.csv` cũng ghi `latency_ms_per_image`, `parameters`, `macs_per_image` và `throughput_images_per_sec` cho từng mô hình và điều kiện test. Cách đo, batch size và môi trường được lưu dưới `inference_benchmark` trong `config.json`. [Quy trình đo hiệu năng](docs/random-erasing.md#đo-hiệu-năng-suy-luận) · [CSV của lượt so sánh](results/random-erasing/seed42/metrics.csv)
+
 ### 3. Đánh giá ImageNetV2
 
 Tải archive `imagenetv2-matched-frequency.tar.gz` từ [nguồn ImageNetV2 MatchedFrequency](https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c) và giải nén vào `data/imagenetv2` trước khi chạy:

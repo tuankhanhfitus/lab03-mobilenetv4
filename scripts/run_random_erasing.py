@@ -14,6 +14,7 @@ from torch.utils.data import DataLoader, Dataset, Subset
 from torchvision.datasets import OxfordIIITPet
 from torchvision.transforms import RandomErasing
 
+from inference_benchmark import benchmark, model_cost, protocol
 from lab_utils import device_for_run, load_pretrained, logits_for, run_metadata, write_csv, write_json
 
 
@@ -224,10 +225,16 @@ def main():
     if args.from_run and (classes != previous["classes"] or train_data.indices != previous["train_indices"]
                           or val.indices != previous["validation_indices"] or test_ids != previous["test_indices"]):
         raise ValueError("The current dataset and split do not match the saved run")
+    benchmark_settings = protocol(len(test_ids), args.batch_size)
+    benchmark_order = [(variant, condition)
+                       for condition, order in zip(CONDITIONS, (variants, variants[::-1]), strict=True)
+                       for variant in order]
+    parameters, macs = model_cost(model, config["input_size"], device)
+    metadata = run_metadata(device, config)
     args.output.mkdir(parents=True, exist_ok=False)
     write_csv(args.output / "split.csv", ("split", "index", "image", "class_id", "class_name"), split_rows)
     write_json(args.output / "config.json", {
-        **run_metadata(device, config), "dataset": "Oxford-IIIT Pet", "classes": classes,
+        **metadata, "dataset": "Oxford-IIIT Pet", "classes": classes,
         "epochs": args.epochs, "batch_size": args.batch_size, "seed": args.seed,
         "split_seed": args.split_seed, "mask_seed": args.mask_seed, "lr": args.lr,
         "smoke": args.smoke, "variant": args.variant, "optimizer": "AdamW", "weight_decay": 0.01,
@@ -236,6 +243,11 @@ def main():
         "selection": "highest clean validation Top-1; earliest epoch on ties",
         "erasing": ERASING, "test_mask_fraction": MASK_FRACTION,
         "train_indices": train_data.indices, "validation_indices": val.indices, "test_indices": test_ids,
+        "inference_benchmark": {
+            **benchmark_settings, "environment": metadata,
+            "dtype": str(next(model.parameters()).dtype),
+            "measurement_order": benchmark_order,
+        },
     })
     print(f"Oxford-IIIT Pet train/val/test: {len(train_data)}/{len(val)}/{len(test_ids)}", flush=True)
     checkpoint_dir = args.from_run or args.output
@@ -251,22 +263,33 @@ def main():
     masked = MaskedTest(test, args.mask_seed)
     test_loaders = {name: loader(Subset(dataset, test_ids), args, device)
                     for name, dataset in zip(CONDITIONS, (test, masked), strict=True)}
+    checkpoints = {variant: torch.load(checkpoint_dir / f"{variant}.pt", map_location="cpu", weights_only=True)
+                   for variant in variants}
+    timings = {}
+    # Keep full test inference outside the benchmark phase and alternate model order.
+    for variant, condition in benchmark_order:
+        model.load_state_dict(checkpoints[variant])
+        timings[variant, condition] = benchmark(model, test_loaders[condition].dataset, device, benchmark_settings)
     scores, rows = [], []
     for variant in variants:
-        checkpoint = torch.load(checkpoint_dir / f"{variant}.pt", map_location=device, weights_only=True)
-        model.load_state_dict(checkpoint)
+        model.load_state_dict(checkpoints[variant])
         for condition, batches in test_loaders.items():
             truth, predictions, correct = evaluate(model, batches, device)
             accuracy = correct / len(truth)
             macro_f1 = f1_score(truth, predictions, labels=range(CLASSES), average="macro", zero_division=0)
-            scores.append((variant, condition, len(truth), accuracy, macro_f1, correct))
-            print(f"{variant} {condition}: {correct}/{len(truth)}, Top-1 {accuracy:.4%}, macro-F1 {macro_f1:.4%}", flush=True)
+            latency, throughput = timings[variant, condition]
+            scores.append((variant, condition, len(truth), accuracy, macro_f1, correct,
+                           round(latency, 6), parameters, macs, round(throughput, 6)))
+            print(f"{variant} {condition}: {correct}/{len(truth)}, Top-1 {accuracy:.4%}, macro-F1 {macro_f1:.4%}, "
+                  f"latency {latency:.2f} ms/image, params {parameters:,}, MACs/image {macs:,}, "
+                  f"throughput {throughput:.2f} images/s", flush=True)
             for idx, label, predicted in zip(test_ids, truth, predictions, strict=True):
                 name, expected_label = records[idx]
                 if label != expected_label:
                     raise ValueError(f"Test label differs from annotation for {name}")
                 rows.append((variant, condition, idx, classes[label], classes[predicted], name, label, predicted))
-    write_csv(args.output / "metrics.csv", ("variant", "condition", "samples", "accuracy", "macro_f1", "correct"), scores)
+    write_csv(args.output / "metrics.csv", ("variant", "condition", "samples", "accuracy", "macro_f1", "correct",
+              "latency_ms_per_image", "parameters", "macs_per_image", "throughput_images_per_sec"), scores)
     write_csv(args.output / "predictions.csv", ("variant", "condition", "test_index", "label", "prediction",
               "image", "class_id", "prediction_id"), rows)
 

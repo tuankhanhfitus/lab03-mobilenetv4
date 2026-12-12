@@ -34,9 +34,9 @@ Xem [phân tích lỗi và giới hạn](../reports/random-erasing.md) với ba 
 
 ## Đầu ra và kiểm chứng
 
-- `config.json`: cấu hình thực nghiệm, danh sách chỉ số split và môi trường.
+- `config.json`: cấu hình thực nghiệm, danh sách chỉ số split, môi trường và quy trình đo trong `inference_benchmark`.
 - `split.csv`: tên ảnh, nhãn và tập dữ liệu.
-- `metrics.csv`: bốn hàng tương ứng hai mô hình và hai điều kiện test.
+- `metrics.csv`: bốn hàng tương ứng hai mô hình và hai điều kiện test. Mỗi hàng có Top-1, Macro-F1, latency, Parameters, MACs và throughput.
 - `predictions.csv`: nhãn thật và dự đoán từng ảnh; ghép theo `condition` và `test_index`.
 - `training.csv`: log huấn luyện và lựa chọn checkpoint.
 - `verification.json`: kết quả tính lại chỉ số và kiểm tra manifest test.
@@ -49,3 +49,10 @@ python -c "import json; from pathlib import Path; from scripts.check_results imp
 ```
 
 [Bằng chứng thực nghiệm](../results/random-erasing/seed42/) · [Paper MobileNetV4](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/5647_ECCV_2024_paper.php)
+
+## Đo hiệu năng suy luận
+
+- **Latency** (`latency_ms_per_image`) là thời gian trung bình của một forward với batch 1. **Throughput** (`throughput_images_per_sec`) là số ảnh xử lý mỗi giây theo batch. Phép đo dùng các batch đủ kích thước, tối đa bằng `--batch-size` và số ảnh benchmark.
+- Mỗi điều kiện lấy tối đa 128 ảnh ở các vị trí cách đều trong tập test. Mỗi phép đo chạy 5 lượt khởi động và 3 lượt đo. Tensor được tiền xử lý và đưa lên thiết bị trước khi bấm giờ. Phạm vi đo là model forward, loại trừ đọc ảnh, tiền xử lý và tính chỉ số. Khi đo trên CUDA, mã đồng bộ thiết bị để tính đúng thời gian hoàn thành. Pha đo tách khỏi lượt chấm toàn bộ tập test và đảo thứ tự mô hình giữa hai điều kiện.
+- **Parameters** đếm toàn bộ tham số của mô hình 37 lớp. **MACs** đếm phép nhân-tích lũy của `Conv2d` và `Linear` cho một ảnh 224 × 224. Hai bản dùng chung kiến trúc và kích thước ảnh, nên có cùng Parameters và MACs.
+- Dùng `--from-run` với thư mục chứa `config.json` và checkpoint để chấm lại và đo hiệu năng trên máy của bạn. Đối chiếu `inference_benchmark.environment` khi so sánh kết quả từ các máy khác nhau. [Cấu hình lượt đo công bố](../results/random-erasing/seed42/config.json)

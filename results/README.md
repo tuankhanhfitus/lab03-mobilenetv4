@@ -4,7 +4,7 @@
 |---|---|---|
 | [imagenetv2/](imagenetv2/) | ImageNetV2 MatchedFrequency, 10.000 ảnh; config, metrics, examples, log và predictions | Đã tính lại Top-1 60,96% (6.096/10.000) từ dự đoán gốc. |
 | [pet-baseline/](pet-baseline/) | Baseline Pet chạy riêng; config, split, training, metrics, log, SHA-256 checkpoint | Có kết quả kiểm chứng đã lưu; dự đoán đầy đủ của lượt riêng không có trong repo. Checkpoint gốc đã bàn giao và khớp SHA-256. |
-| [random-erasing/seed42/](random-erasing/seed42/) | Lượt so sánh cặp; config, metrics, training, predictions, split, verification | Có đủ bằng chứng để tính lại Top-1 và Macro-F1, đối chiếu manifest test và so sánh theo từng ảnh. |
+| [random-erasing/seed42/](random-erasing/seed42/) | Lượt so sánh cặp; config, metrics (gồm bốn chỉ số hiệu năng), training, predictions, split, verification | Có đủ bằng chứng để tính lại Top-1 và Macro-F1, đối chiếu manifest test và so sánh theo từng ảnh. Quy trình và môi trường đo hiệu năng nằm trong `inference_benchmark`. |
 
 Dùng lượt so sánh cặp cho bảng kết quả Random Erasing, không trộn với baseline chạy riêng. Xem [Experimental Setup](../docs/baseline.md) và [Results and Discussion](../reports/random-erasing.md).
 
