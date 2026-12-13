@@ -2,17 +2,31 @@
 
 Nhóm 09 · HCMUS. Option 2: Model Improvement. Câu hỏi nghiên cứu chính: giảm độ phân giải kết hợp fine-tuning có thể giảm chi phí tính toán và thời gian suy luận mà vẫn giữ chất lượng phân loại hay không?
 
-[Paper ECCV 2024](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/5647_ECCV_2024_paper.php) · [Báo cáo IEEE cập nhật](reports/Lab03_MobileNetV4_IEEE.pdf) · [Hướng dẫn demo](docs/demo_resolution.md)
+[Paper ECCV 2024](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/5647_ECCV_2024_paper.php) · [Báo cáo IEEE cập nhật](reports/Lab03_MobileNetV4_IEEE.pdf) · [Hướng dẫn demo](docs/demo_resolution.md) · [Video Demo](video/Lab03_MobileNetV4_Demo.mp4)
 
 ## Thành viên và tỷ lệ đóng góp
 
-| Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp (đề xuất) |
+| Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp |
 |---|---|---|---:|
-| Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng | 33,33% |
-| Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet | 33,33% |
-| Nguyễn Tuấn Khanh | 24127415 | Resize-only, fine-tuning theo resolution, benchmark, kiểm chứng và phân tích trade-off | 33,33% |
+| Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng | 1/3 (≈33,33%) |
+| Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet | 1/3 (≈33,33%) |
+| Nguyễn Tuấn Khanh | 24127415 | Resize-only, fine-tuning theo resolution, benchmark, kiểm chứng và phân tích trade-off | 1/3 (≈33,33%) |
 | **Tổng cộng** | | | **100%** |
 
+
+## Cấu trúc thư mục
+
+```text
+lab03-mobilenetv4/
+├── docs/           # Tài liệu và hướng dẫn
+├── reports/        # Báo cáo IEEE và phân tích
+├── results/        # Kết quả thực nghiệm
+├── scripts/        # Mã nguồn huấn luyện, đánh giá và kiểm chứng
+├── tests/          # Unit tests
+├── video/          # Video demo
+├── requirements.txt
+└── README.md
+```
 
 ## Kết quả
 
@@ -54,7 +68,6 @@ Không quy kết cải thiện tốc độ cho Random Erasing.
 
 ```cmd
 python -m pip install -r requirements.txt
-python -m pip install matplotlib
 python scripts/verify_resolution_results.py results/resolution/seed42-cpu
 python scripts/verify_resolution_results.py results/low-resolution/seed42-cpu
 python scripts/analyze_resolution_thresholds.py
