@@ -12,3 +12,7 @@ Validation-selected resolution: **224 × 224**. Test was not used for selection.
 | 128² | 63.29 | 62.69 | 2540421 | 61.193 | 4.879 | 5.871 | 204.95 | -16.93 | +37.81 |
 
 Latency is CPU FP32 batch-1 forward only, synthetic tensors, no image decode or preprocessing. MACs count Conv2d and Linear only, not all operators. The same checkpoint is used at all resolutions. No claim about mobile latency. See config.json and raw timings. A failed improvement is a valid outcome.
+
+## Supplementary post-hoc sensitivity analysis
+
+The original 20% latency rule and saved configuration remain unchanged. A separate exploratory 15% rule (with maximum validation accuracy loss of 2 pp) identifies FT192 in the matched-budget adaptation run, while no smaller resize-only input qualifies. This threshold was considered after the results were known and requires independent confirmation. See [threshold analysis](../../threshold-analysis/seed42-cpu/report.md).

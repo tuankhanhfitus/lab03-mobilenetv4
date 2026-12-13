@@ -72,3 +72,8 @@ Get-Content results/resolution/seed42-cpu/report.md
 ## 4. Bàn giao cho nhóm
 
 Nộp script, tests, `docs/resolution.md`, thư mục kết quả full đã xác minh, báo cáo đã điền số liệu thật và video demo. Không commit ảnh, checkpoint, thư mục venv. Không tuyên bố tăng tốc thiết bị di động: chỉ đo trên CPU máy chạy. Không tuyên bố đã có cải tiến nếu test không đạt mục tiêu.
+
+
+## Phân tích ngưỡng bổ sung sau thực nghiệm
+
+Phân tích bổ sung sau thực nghiệm (post-hoc): giữ mức giảm Validation Accuracy tối đa 2 pp, khảo sát ngưỡng giảm latency ít nhất 15%. FT192 đạt cả hai (1,49 pp; 16,50%); FT160 không đạt validation (3,53 pp). FT192 là ứng viên đề xuất nếu ưu tiên tốc độ theo ngưỡng bổ sung; FT224 vẫn là lựa chọn theo tiêu chí 20% đặt trước. Giai đoạn resize-only không có cấu hình nhỏ hơn đạt cả hai ngay cả ở ngưỡng 15%. Đây là phân tích trên kết quả đã biết, chưa được xác nhận độc lập; không thay đổi config, checkpoint, CSV hoặc kết quả chọn trước.

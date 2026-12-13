@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "analysis_type": "post_hoc_sensitivity",
+  "original_latency_threshold_pct": 20,
+  "exploratory_latency_threshold_pct": 15,
+  "maximum_validation_drop_pp": 2,
+  "scope": "Threshold 15% considered after results were known; no independent confirmation. Selection calculations use validation accuracy and measured forward latency, not test accuracy. Original artifacts unchanged.",
+  "resize": {
+    "variant": "resize",
+    "original_selected_size": 224,
+    "exploratory_selected_size": 224,
+    "candidates": [
+      {
+        "size": 192,
+        "validation_drop_pp": 3.125,
+        "latency_gain_pct": 14.872968770301465,
+        "latency_ms": 6.678461333333333,
+        "passes_20": false,
+        "passes_15": false
+      },
+      {
+        "size": 160,
+        "validation_drop_pp": 7.201086956521735,
+        "latency_gain_pct": 27.166380875893847,
+        "latency_ms": 5.714007666666666,
+        "passes_20": false,
+        "passes_15": false
+      },
+      {
+        "size": 128,
+        "validation_drop_pp": 18.61413043478261,
+        "latency_gain_pct": 37.805878908386035,
+        "latency_ms": 4.879308333333333,
+        "passes_20": false,
+        "passes_15": false
+      }
+    ],
+    "verified_metric_rows": 8,
+    "source_sha256": {
+      "config.json": "3cfdc7b1886d64bbf8827aa215e57264281255c7dfffdfcdfca6d4146bcad55d",
+      "metrics.csv": "30afb45b814fdd61701b04d43f92f23b266c3197b15242a216760733ed14c01f",
+      "predictions.csv": "3c09551e32c158473f274fb075c846043bbffb078ebec3c029d030276b59fe03",
+      "timings.csv": "2bd78b9abfa501910bd9f0e37a812fc4e8e168386a1a85aa0acfcb1560f1450e"
+    }
+  },
+  "finetune": {
+    "variant": "finetune",
+    "original_selected_size": 224,
+    "exploratory_selected_size": 192,
+    "candidates": [
+      {
+        "size": 192,
+        "validation_drop_pp": 1.4945652173912976,
+        "latency_gain_pct": 16.50015433262452,
+        "latency_ms": 6.920780333333333,
+        "passes_20": false,
+        "passes_15": true
+      },
+      {
+        "size": 160,
+        "validation_drop_pp": 3.532608695652172,
+        "latency_gain_pct": 26.1683019892319,
+        "latency_ms": 6.119448,
+        "passes_20": false,
+        "passes_15": false
+      }
+    ],
+    "verified_metric_rows": 12,
+    "source_sha256": {
+      "config.json": "d5862ac25bc5259d259dd482555bb69f9ef25e08ff024a254c058272b9c4b3f0",
+      "metrics.csv": "54ac046d7bcb0402dd83177c3bd405205b4e64a38d58db2e78a74a3962fe3803",
+      "predictions.csv": "0b9c5a08a622ccba7d9e9bfbe1d0a650e521e3dd86c25166f210fe3d633fff5e",
+      "timings.csv": "49b7b05432d6a2bd6424d3dfe24f77bb62e7d5c87875cea99ef3af88a7d8989a"
+    }
+  }
+}

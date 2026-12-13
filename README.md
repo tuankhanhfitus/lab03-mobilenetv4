@@ -6,7 +6,7 @@ Nhóm 09 · HCMUS. Option 2: Model Improvement. Câu hỏi nghiên cứu chính:
 
 ## Thành viên và tỷ lệ đóng góp
 
-| Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp |
+| Thành viên | MSSV | Vai trò | Tỷ lệ đóng góp (đề xuất) |
 |---|---|---|---:|
 | Dương Châu Phát | 24127480 | Phân tích paper, UIB, Mobile MQA, NAS, kiến trúc và hiệu năng | 33,33% |
 | Lê Văn Quốc Khánh | 24127418 | Pipeline, checkpoint đối chứng, split và đánh giá ImageNetV2/Pet | 33,33% |
@@ -38,7 +38,9 @@ ImageNetV2 MatchedFrequency: 6.096/10.000 = 60,96% Top-1; không phải cùng t�
 
 ![Accuracy–latency](results/low-resolution/seed42-cpu/accuracy_latency.png)
 
-192 giữ nguyên Test Accuracy quan sát được (3.142/3.669), giảm latency 16,50%, MACs 26,35% và tăng throughput 19,76% so với FT224. Parameters giữ nguyên 2.540.421. 160 nhanh hơn 26,17% nhưng Val Accuracy giảm 3,53 pp. Ngưỡng đặt trước: Val Accuracy giảm tối đa 2 pp và latency giảm ít nhất 20%. Không cấu hình thấp hơn nào đạt cả hai; lựa chọn validation vẫn là 224. Không đổi ngưỡng sau khi xem test. 192 là điểm trade-off đáng thảo luận, không phải cấu hình được chọn theo quy tắc. Hai lượt đo timing riêng biệt, không gộp. CPU FP32 batch 1, 8 threads, 3 vòng × 100 lượt sau 20 warmup mỗi vòng; chỉ forward tensor tổng hợp, không gồm preprocessing. MACs chỉ Conv2d + Linear. Một seed, một máy, chưa đo điện thoại.
+192 giữ nguyên Test Accuracy quan sát được (3.142/3.669), giảm latency 16,50%, MACs 26,35% và tăng throughput 19,76% so với FT224. Parameters giữ nguyên 2.540.421. 160 nhanh hơn 26,17% nhưng Val Accuracy giảm 3,53 pp. Ngưỡng đặt trước: Val Accuracy giảm tối đa 2 pp và latency giảm ít nhất 20%. Không cấu hình thấp hơn nào đạt cả hai; lựa chọn validation vẫn là 224. Phân tích bổ sung sau thực nghiệm (post-hoc): giữ mức giảm Validation Accuracy tối đa 2 pp, khảo sát ngưỡng giảm latency ít nhất 15%. FT192 đạt cả hai (1,49 pp; 16,50%); FT160 không đạt validation (3,53 pp). FT192 là ứng viên đề xuất nếu ưu tiên tốc độ theo ngưỡng bổ sung; FT224 vẫn là lựa chọn theo tiêu chí 20% đặt trước. Giai đoạn resize-only không có cấu hình nhỏ hơn đạt cả hai ngay cả ở ngưỡng 15%. Đây là phân tích trên kết quả đã biết, chưa được xác nhận độc lập; không thay đổi config, checkpoint, CSV hoặc kết quả chọn trước. Hai lượt đo timing riêng biệt, không gộp. CPU FP32 batch 1, 8 threads, 3 vòng × 100 lượt sau 20 warmup mỗi vòng; chỉ forward tensor tổng hợp, không gồm preprocessing. MACs chỉ Conv2d + Linear. Một seed, một máy, chưa đo điện thoại.
+
+Xem [phân tích ngưỡng 15%](results/threshold-analysis/seed42-cpu/report.md).
 
 ### Thí nghiệm bổ sung — Random Erasing
 
@@ -56,6 +58,7 @@ python -m pip install -r requirements.txt
 python -m pip install matplotlib
 python scripts/verify_resolution_results.py results/resolution/seed42-cpu
 python scripts/verify_resolution_results.py results/low-resolution/seed42-cpu
+python scripts/analyze_resolution_thresholds.py
 python scripts/check_results.py --imagenet results/imagenetv2 --pet results/random-erasing/seed42
 ```
 
@@ -85,3 +88,6 @@ Giai đoạn 2 mặc định đối chiếu `results/resolution/seed42-cpu/confi
 | `finetuned_224.pt` | Đối chứng fine-tuning 224 × 224 | [Google Drive](https://drive.google.com/file/d/1YAf-ocoydX0fUlD4VS89DFGFOeAYp_9k/view) |
 | `finetuned_192.pt` | Fine-tuning 192 × 192 | [Google Drive](https://drive.google.com/file/d/1BsbG8OQupMAgTg0Dv18rTHIF3di4IheJ/view) |
 | `finetuned_160.pt` | Fine-tuning 160 × 160 | [Google Drive](https://drive.google.com/file/d/13TTFAIHXhR1Df94Svwltnicp2NnD9UmC/view) |
+
+Lưu các checkpoint tại `results/low-resolution/seed42-cpu/` nếu cần kiểm chứng hoặc suy luận lại. Đối chiếu SHA-256 sau khi tải với `results/low-resolution/seed42-cpu/config.json`. Ba file đã được xác nhận có trên Drive; chưa kiểm chứng lại nội dung tải xuống bằng SHA-256.
+- Không commit `.pt`, dataset, `.venv`. Video cũ là Random Erasing; quay video mới theo `docs/demo_resolution.md` trước khi nộp.

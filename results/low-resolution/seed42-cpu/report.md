@@ -12,3 +12,7 @@ Status: complete; validation-selected size: 224
 | finetune | 160 | 82.86 | 82.55 | 2540421 | 94896960 | 6.119 | 7.307 | 163.41 |
 
 Compare fine-tuned low-resolution branches with equally fine-tuned 224 control. Selection uses validation only. CPU FP32 batch-1 forward timing excludes preprocessing. Smoke results are not evidence.
+
+## Supplementary post-hoc sensitivity analysis
+
+The original 20% latency rule and saved configuration remain unchanged. A separate exploratory 15% rule (with maximum validation accuracy loss of 2 pp) identifies FT192 in the matched-budget adaptation run, while no smaller resize-only input qualifies. This threshold was considered after the results were known and requires independent confirmation. See [threshold analysis](../../threshold-analysis/seed42-cpu/report.md).
