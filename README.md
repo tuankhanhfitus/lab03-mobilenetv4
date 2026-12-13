@@ -13,7 +13,6 @@ Nhóm 09 · HCMUS. Option 2: Model Improvement. Câu hỏi nghiên cứu chính:
 | Nguyễn Tuấn Khanh | 24127415 | Resize-only, fine-tuning theo resolution, benchmark, kiểm chứng và phân tích trade-off | 33,33% |
 | **Tổng cộng** | | | **100%** |
 
-Tỷ lệ trên là đề xuất dựa trên phạm vi công việc của hướng nghiên cứu cập nhật, cần được các thành viên thống nhất trước khi nộp chính thức. Đây không phải số liệu đo thời gian làm việc hay tỷ lệ tính từ số commit.
 
 ## Kết quả
 
