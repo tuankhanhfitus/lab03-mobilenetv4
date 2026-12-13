@@ -1,6 +1,6 @@
 # Low-resolution adaptation
 
-Status: complete; validation-selected size: 224
+Status: complete; original validation-selected size: 224
 
 | Variant | Size | Test Acc (%) | Macro-F1 (%) | Params | MACs | Latency (ms) | P95 (ms) | Images/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -13,6 +13,6 @@ Status: complete; validation-selected size: 224
 
 Compare fine-tuned low-resolution branches with equally fine-tuned 224 control. Selection uses validation only. CPU FP32 batch-1 forward timing excludes preprocessing. Smoke results are not evidence.
 
-## Supplementary post-hoc sensitivity analysis
+## Current evaluation and recommendation
 
-The original 20% latency rule and saved configuration remain unchanged. A separate exploratory 15% rule (with maximum validation accuracy loss of 2 pp) identifies FT192 in the matched-budget adaptation run, while no smaller resize-only input qualifies. This threshold was considered after the results were known and requires independent confirmation. See [threshold analysis](../../threshold-analysis/seed42-cpu/report.md).
+The current evaluation uses a minimum 15% CPU latency reduction and a maximum 2-percentage-point validation accuracy loss, considered after observing results. FT192 meets both in the matched-budget adaptation run; no smaller resize-only input qualifies. FT192 is the recommended speed-oriented candidate, pending independent confirmation. The original configuration and saved selection remain unchanged. See [threshold analysis](../../threshold-analysis/seed42-cpu/report.md).

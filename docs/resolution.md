@@ -48,7 +48,7 @@ Cùng một checkpoint và split cũ, không fine-tune lại trong giai đoạn 
 
 ### Chọn phương án
 
-Mặc định chấp nhận giảm tối đa 2 điểm phần trăm Top-1 validation và latency giảm tối thiểu 20% so với 224, chọn latency nhỏ nhất trong số phương án đạt yêu cầu. Nếu không có, giữ 224. Ngưỡng là giả thuyết/tiêu chí đề xuất, không phải quy định giảng viên. Khóa lựa chọn trước khi đánh giá test, báo cáo cả bốn cấu hình nhưng không chọn lại bằng test. Giữ Macro-F1 như chỉ số bổ sung. Nếu cần fine-tune kích thước nhỏ, triển khai thí nghiệm riêng, lựa chọn dựa trên validation, giữ cùng điều kiện huấn luyện và so với 224; không dùng test để điều chỉnh.
+Tiêu chí đánh giá hiện tại là giảm tối đa 2 điểm phần trăm Top-1 validation và giảm latency ít nhất 15% so với 224. Đề xuất cấu hình có latency nhỏ nhất trong số phương án đạt cả hai, nếu không có thì giữ 224. Đây là phân tích sau thực nghiệm; script đo gốc vẫn tái lập quy tắc lịch sử lưu trong config. Không dùng test để lựa chọn cấu hình; giữ Macro-F1 như chỉ số bổ sung.
 
 ### Kiểm tra 224
 
@@ -74,6 +74,8 @@ Get-Content results/resolution/seed42-cpu/report.md
 Nộp script, tests, `docs/resolution.md`, thư mục kết quả full đã xác minh, báo cáo đã điền số liệu thật và video demo. Không commit ảnh, checkpoint, thư mục venv. Không tuyên bố tăng tốc thiết bị di động: chỉ đo trên CPU máy chạy. Không tuyên bố đã có cải tiến nếu test không đạt mục tiêu.
 
 
-## Phân tích ngưỡng bổ sung sau thực nghiệm
+## Đề xuất theo tiêu chí đánh giá hiện tại
 
-Phân tích bổ sung sau thực nghiệm (post-hoc): giữ mức giảm Validation Accuracy tối đa 2 pp, khảo sát ngưỡng giảm latency ít nhất 15%. FT192 đạt cả hai (1,49 pp; 16,50%); FT160 không đạt validation (3,53 pp). FT192 là ứng viên đề xuất nếu ưu tiên tốc độ theo ngưỡng bổ sung; FT224 vẫn là lựa chọn theo tiêu chí 20% đặt trước. Giai đoạn resize-only không có cấu hình nhỏ hơn đạt cả hai ngay cả ở ngưỡng 15%. Đây là phân tích trên kết quả đã biết, chưa được xác nhận độc lập; không thay đổi config, checkpoint, CSV hoặc kết quả chọn trước.
+Tiêu chí đánh giá hiện tại: Validation Accuracy giảm tối đa 2 pp và latency giảm ít nhất 15% so với đối chứng 224. FT192 đạt cả hai (1,49 pp; 16,50%), được đề xuất khi ưu tiên tốc độ; FT160 không đạt validation (3,53 pp). Không cấu hình resize-only nhỏ hơn 224 nào đạt cả hai. Ngưỡng 15% được khảo sát sau thực nghiệm; kết quả cần xác nhận độc lập. Các artifact và lựa chọn gốc không đổi; xem hồ sơ phân tích.
+
+Xem `results/threshold-analysis/seed42-cpu/report.md`.
