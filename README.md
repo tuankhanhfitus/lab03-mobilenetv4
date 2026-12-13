@@ -87,6 +87,3 @@ Giai đoạn 2 mặc định đối chiếu `results/resolution/seed42-cpu/confi
 | `finetuned_224.pt` | Đối chứng fine-tuning 224 × 224 | [Google Drive](https://drive.google.com/file/d/1YAf-ocoydX0fUlD4VS89DFGFOeAYp_9k/view) |
 | `finetuned_192.pt` | Fine-tuning 192 × 192 | [Google Drive](https://drive.google.com/file/d/1BsbG8OQupMAgTg0Dv18rTHIF3di4IheJ/view) |
 | `finetuned_160.pt` | Fine-tuning 160 × 160 | [Google Drive](https://drive.google.com/file/d/13TTFAIHXhR1Df94Svwltnicp2NnD9UmC/view) |
-
-Lưu các checkpoint tại `results/low-resolution/seed42-cpu/` nếu cần kiểm chứng hoặc suy luận lại. Đối chiếu SHA-256 sau khi tải với `results/low-resolution/seed42-cpu/config.json`. Ba file đã được xác nhận có trên Drive; chưa kiểm chứng lại nội dung tải xuống bằng SHA-256.
-- Không commit `.pt`, dataset, `.venv`. Video cũ là Random Erasing; quay video mới theo `docs/demo_resolution.md` trước khi nộp.
